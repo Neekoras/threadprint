@@ -1,0 +1,17 @@
+# Only the offline player, exporter and their synthetic tests are source files.
+/*
+!/.gitignore
+!/README.md
+!/README.txt
+!/portable.py
+!/site/
+/site/*
+!/site/index.html
+!/site/wrapped.py
+!/tests/
+/tests/*
+!/tests/fiction.py
+!/tests/journey.cjs
+!/tests/playback.cjs
+!/tests/recipient.cjs
+!/tests/test_archive.py

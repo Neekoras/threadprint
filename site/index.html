@@ -1,0 +1,5018 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Threadprint — Your year in T3 Code</title>
+  <body class="mixtape">
+    <p id="bootHelp" role="status">Opening Threadprint… If this stays here, keep even partial files private. Download the ZIP again and extract it into a new folder. Open the HTML in a browser with JavaScript enabled, or open the clean index.html and choose Import JSON → threadprint.json.</p>
+  <!--MIT License
+
+Copyright (c) 2020 Pouya Saadeghi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT License
+
+Copyright (c) Magic UI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    html body {
+      padding-bottom: 0;
+    }
+    #chart {
+      width: 100%;
+      container-type: inline-size;
+      font-variant-numeric: tabular-nums;
+    }
+    .readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .readout strong {
+      color: var(--pop);
+    }
+    .chartHint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .heatmap,
+    .bars {
+      display: grid;
+      touch-action: pan-y pinch-zoom;
+      user-select: none;
+    }
+    .heatmap {
+      grid-template-columns: repeat(27, minmax(0, 1fr));
+      grid-template-rows: 21px repeat(7, clamp(12px, 3.6cqw, 20px)) 6px 21px repeat(
+          7,
+          clamp(12px, 3.6cqw, 20px)
+        );
+    }
+    .heatmap span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    @container (min-width:620px) {
+      .heatmap {
+        grid-template-columns: repeat(54, minmax(0, 1fr));
+        grid-template-rows: 22px repeat(7, 16px);
+      }
+      .heatmap > * {
+        grid-area: var(--full-year) !important;
+      }
+    }
+    @container (max-width:360px) {
+      .readout {
+        font-size: 14px;
+      }
+      .heatmap span {
+        font-size: 12px;
+      }
+    }
+    #chart button {
+      position: relative;
+      min-width: 0;
+      outline-offset: 0;
+    }
+    #chart button:before,
+    #chart button:after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+    #chart button:after {
+      background: var(--pop);
+      opacity: var(--level);
+    }
+    #chart [data-current] {
+      outline: 2px solid var(--ink);
+      z-index: 1;
+      border-radius: 3px;
+    }
+    #chart button:focus-visible {
+      outline: 3px double var(--ink);
+    }
+    .bars {
+      height: 140px;
+      grid-template-columns: repeat(24, 1fr);
+      margin: 12px 0 30px;
+    }
+    #chart .bars button:after {
+      top: auto;
+      height: max(2px, calc(var(--level) * 100%));
+      opacity: 1;
+    }
+    #chart [data-tick]:before {
+      content: attr(data-tick);
+      top: 100%;
+      background: none;
+      font-size: 13px;
+    }
+    body {
+      --ink: #111523;
+      --bg: #f9faff;
+      --pop: #2043d9;
+      --on: #fff;
+      --tile: #e8eeff;
+      --rule: color-mix(in srgb, var(--ink) 19%, transparent);
+      --muted: color-mix(in srgb, var(--ink) 80%, var(--bg));
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      padding-bottom: 0;
+      overflow-wrap: anywhere;
+    }
+    body.mixtape {
+      --bg: #151617;
+      --ink: #fbfcf7;
+      --pop: #c4ff57;
+      --on: #101612;
+      --tile: #252727;
+      color-scheme: dark;
+    }
+    button,
+    a,
+    input,
+    select,
+    summary {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button,
+    select {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    a,
+    .link {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .link {
+      font-size: 15px;
+      min-height: 44px;
+    }
+    :focus-visible {
+      outline: 3px solid var(--pop);
+      outline-offset: 4px;
+    }
+    header,
+    footer,
+    .row,
+    #modes,
+    nav,
+    #outputs,
+    .actions,
+    .brand,
+    .track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer {
+      padding: 14px 5vw;
+      font-size: 14px;
+    }
+    header {
+      border-bottom: 1px solid var(--rule);
+    }
+    footer {
+      color: var(--muted);
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.05em;
+    }
+    .mark {
+      height: 25px;
+      width: 25px;
+      background: repeating-linear-gradient(120deg, var(--pop) 0 5px, transparent 5px 8px);
+    }
+    .tag,
+    small,
+    .label {
+      font: 600 13px/1.45 monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .label {
+      color: var(--pop);
+    }
+    main {
+      max-width: 1460px;
+      margin: auto;
+      min-height: calc(100svh - 210px);
+      padding: 34px 6vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 6vw;
+    }
+    main > * {
+      min-width: 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    #title {
+      font-size: clamp(50px, 6.8vw, 115px);
+      letter-spacing: -0.065em;
+      line-height: 1.01;
+      margin: 20px 0;
+      font-weight: 780;
+    }
+    #lede {
+      font-size: clamp(18px, 1.55vw, 23px);
+      max-width: 40ch;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin: 28px 0 14px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .btn,
+    select {
+      border: 1px solid var(--rule);
+      padding: 11px 18px;
+      min-height: 44px;
+      font-size: 16px;
+      border-radius: 9px;
+      background: var(--bg);
+    }
+    select {
+      padding: 8px 12px;
+    }
+    option {
+      background: var(--bg);
+    }
+    .primary {
+      background: var(--pop);
+      color: var(--on);
+      border-color: transparent;
+    }
+    .btn:not(:disabled):hover,
+    select:hover {
+      box-shadow: 0 0 0 2px var(--pop);
+    }
+    #exampleView button {
+      width: 100%;
+    }
+    #exampleView button:hover {
+      outline: 3px solid var(--pop);
+      outline-offset: 4px;
+    }
+    body.mixtape #intro {
+      grid-template-columns: 1.15fr 1fr;
+    }
+    body.mixtape #title {
+      font-size: clamp(62px, 7.9vw, 120px);
+      letter-spacing: -0.08em;
+    }
+    body.mixtape .btn,
+    body.mixtape select {
+      border-radius: 38px;
+    }
+    .album {
+      background: #c4ff57;
+      color: #151617;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+    #wave {
+      display: flex;
+      align-items: center;
+      height: 140px;
+      gap: 1%;
+    }
+    #wave i {
+      flex: 1;
+      background: #161714;
+      border-radius: 6px;
+    }
+    .track {
+      border-bottom: 1px solid var(--rule);
+      padding: 14px 0;
+    }
+    .track span {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .track small {
+      color: var(--pop);
+    }
+    #story {
+      overflow-anchor: none;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 16px;
+      align-items: start;
+      min-height: auto;
+    }
+    #controls {
+      width: 100%;
+      max-width: 940px;
+      margin: auto;
+    }
+    #list {
+      display: none;
+    }
+    #stage {
+      min-height: 425px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 0;
+      touch-action: pan-y pinch-zoom;
+    }
+    #storyText {
+      width: 100%;
+      overflow-wrap: anywhere;
+      unicode-bidi: plaintext;
+      text-align: left;
+    }
+    #headline {
+      font-size: clamp(31px, 3.2vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+      margin: 10px 0;
+      font-weight: 650;
+      text-wrap: balance;
+    }
+    #headline strong {
+      color: var(--pop);
+    }
+    #reaction {
+      unicode-bidi: plaintext;
+      font-size: clamp(20px, 1.7vw, 26px);
+      line-height: 1.3;
+      color: var(--muted);
+    }
+    #evidence {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 1fr 1fr;
+      margin: 0;
+    }
+    #evidence:empty {
+      display: none;
+    }
+    dt,
+    dd {
+      padding: 6px 0;
+      border-top: 1px solid var(--rule);
+      margin: 0;
+    }
+    dd {
+      text-align: right;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    #modes,
+    #outputs {
+      flex-wrap: wrap;
+    }
+    #progress {
+      display: flex;
+      gap: 4px;
+    }
+    #progress button {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 0;
+    }
+    #progress button:before {
+      content: "";
+      display: block;
+      height: 4px;
+      background: var(--rule);
+    }
+    #progress button.past:before,
+    #progress button[aria-current="true"]:before {
+      background: var(--pop);
+    }
+    #jump {
+      width: 100%;
+      margin-top: 10px;
+    }
+    nav {
+      border-top: 1px solid var(--rule);
+      padding: 10px 0;
+    }
+    nav .btn {
+      min-width: 100px;
+    }
+    #outputs {
+      justify-content: center;
+      gap: 16px;
+    }
+    #method,
+    #notice {
+      text-align: center;
+      margin: 8px auto;
+    }
+    #finish {
+      display: block;
+      margin: auto;
+    }
+    /* daisyUI radial-progress: CSS-only track, rounded cap and value slot. */
+    @property --radialprogress {
+      syntax: "<percentage>";
+      inherits: true;
+      initial-value: 0%;
+    }
+    .radial-progress {
+      position: relative;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: transparent;
+      vertical-align: middle;
+      box-sizing: content-box;
+      print-color-adjust: exact;
+      --value: 0;
+      --size: 50px;
+      --thickness: 5px;
+      --radialprogress: calc(var(--value) * 1%);
+      box-shadow: inset 0 0 0 var(--thickness) var(--rule);
+      color: var(--pop);
+      font-size: 15px;
+    }
+    .radial-progress:before,
+    .radial-progress:after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+    .radial-progress:before {
+      inset: 0;
+      background:
+        radial-gradient(farthest-side, currentColor 98%, #0000) top/var(--thickness) var(--thickness)
+          no-repeat,
+        conic-gradient(currentColor var(--radialprogress), #0000 0);
+      mask: radial-gradient(
+        farthest-side,
+        #0000 calc(100% - var(--thickness)),
+        #000 calc(100% + 0.5px - var(--thickness))
+      );
+    }
+    .radial-progress:after {
+      background: currentColor;
+      inset: calc(50% - var(--thickness) / 2);
+      transform: rotate(calc(var(--value) * 3.6deg - 90deg)) translate(calc(var(--size) / 2 - 50%));
+    }
+    @media (forced-colors: active) {
+      .radial-progress:before,
+      .radial-progress:after {
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
+    }
+    @media (min-width: 1000px) {
+      body.mixtape #story {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 4vw;
+      }
+      body.mixtape #list {
+        display: grid;
+        gap: 4px;
+        padding-top: 60px;
+      }
+      #list button {
+        font: 14px monospace;
+        text-align: left;
+        padding: 12px 8px;
+        white-space: pre-wrap;
+        border-radius: 5px;
+      }
+      #list [aria-current="step"] {
+        background: var(--pop);
+        color: var(--on);
+      }
+      body.mixtape #story {
+        grid-template-columns: minmax(0, 1fr) 220px;
+      }
+      body.mixtape #list {
+        order: 2;
+      }
+      body.mixtape #controls {
+        display: flex;
+        flex-direction: column;
+      }
+      body.mixtape #progress {
+        order: 2;
+      }
+      body.mixtape nav {
+        order: 3;
+      }
+      body.mixtape #outputs,
+      body.mixtape #method,
+      body.mixtape #finish {
+        order: 4;
+      }
+      #stage:has(#evidence:empty):has(#chart[hidden]) #storyText {
+        grid-column: 1/-1;
+      }
+    }
+    dialog {
+      background: var(--bg);
+      color: var(--ink);
+      width: min(94%, 560px);
+      padding: 24px;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+    }
+    dialog::backdrop {
+      background: #0f1220a8;
+    }
+    /* A screenshot of a preview must not include the private story underneath. */
+    :is(#ready, #preview, #tp-studio, #tpVideo, #importer)::backdrop {
+      background: #101116;
+      animation: none;
+    }
+    dialog p {
+      margin: 14px 0;
+    }
+    #close,
+    #dismiss {
+      font-size: 32px;
+      min-width: 44px;
+    }
+    summary {
+      padding: 10px 0;
+      font-weight: 600;
+    }
+    code {
+      display: block;
+      padding: 12px;
+      background: var(--tile);
+      font-size: 14px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #drop {
+      width: 100%;
+      padding: 20px;
+      border: 2px dashed;
+      border-radius: 8px;
+    }
+    #error {
+      font-weight: 700;
+    }
+    #error:not(:empty), #repair {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--tile);
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+    #repair { margin-bottom: 14px; }
+    #ready h2 { margin: 10px 0; }
+    #ready .actions { gap: 18px; }
+    #bootHelp { margin: 20px 5vw; line-height: 1.5; }
+    #bootHelp:not([hidden]) ~ :is(header, main, footer) { display: none !important; }
+    #outputs .btn { min-width: 0; }
+    #posterNotice { min-height: 1.5em; }
+    #posterActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    #posterActions button { padding-inline: 10px; }
+    #preview {
+      text-align: center;
+    }
+    #poster {
+      display: block;
+      max-width: 100%;
+      max-height: 62svh;
+      width: auto;
+      height: auto;
+      margin: 12px auto;
+    }
+    @media (max-height: 720px) {
+      #poster { max-height: 38svh; margin: 8px auto; }
+      #preview p { margin: 6px 0; }
+      #preview:has(#shareImage:not([hidden])) #poster { max-height: 30svh; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes up {
+        from {
+          opacity: 0.1;
+          transform: translateY(8px);
+        }
+      }
+      #intro section,
+      dialog[open],
+      #exampleView > * {
+        animation: up 0.24s ease-out;
+      }
+      button,
+      select {
+        transition:
+          box-shadow 0.14s,
+          background-color 0.14s;
+      }
+      .radial-progress {
+        transition: --radialprogress 0.25s ease-out;
+      }
+      .radial-progress:after {
+        transition: transform 0.25s ease-out;
+      }
+    }
+    @media (max-width: 900px) {
+      header,
+      footer {
+        padding: 10px 5vw;
+      }
+      .tag {
+        display: none;
+      }
+      footer {
+        flex-direction: column;
+        gap: 3px;
+        text-align: center;
+      }
+      body.mixtape #intro {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 24px 5vw;
+        min-height: auto;
+      }
+      body.mixtape #title {
+        font-size: clamp(40px, 11.5vw, 72px);
+        margin: 14px 0;
+      }
+      #lede {
+        font-size: 17px;
+        max-width: 48ch;
+      }
+      .actions {
+        margin: 18px 0 10px;
+        gap: 8px;
+      }
+      .btn,
+      select {
+        font-size: 15px;
+        padding: 9px 12px;
+      }
+      .muted {
+        font-size: 14px;
+      }
+      #exampleView {
+        max-width: 560px;
+        margin: auto;
+        width: 100%;
+      }
+      #wave {
+        height: 86px;
+      }
+      #story {
+        padding: 10px 5vw;
+      }
+      #stage {
+        min-height: min(440px, 100svh - 225px);
+        gap: 12px;
+      }
+      #headline,
+      body.mixtape #headline {
+        font-size: clamp(25px, 6.8vw, 37px);
+      }
+      #outputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      #modes {
+        gap: 4px;
+      }
+      #modes select {
+        max-width: 54%;
+        padding-inline: 6px;
+      }
+      #progress {
+        gap: 2px;
+      }
+      #controls {
+        max-width: 710px;
+      }
+      dialog {
+        padding: 14px;
+      }
+    }
+
+    #list button:hover {
+      box-shadow: inset 0 0 0 1px var(--pop);
+    }
+    .track b {
+      text-align: left;
+    }
+    .track span {
+      text-align: right;
+    }
+    #notice {
+      order: 4;
+    }
+    #chart .mixtape-chart-details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 12px;
+      margin: 12px 0 0;
+      font-size: 14px;
+    }
+    #chart .mixtape-chart-details dt {
+      color: var(--muted);
+    }
+    #stage:has(#chart[data-mixtape-chart="models"]) #evidence {
+      display: none;
+    }
+    #chart[data-mixtape-chart="models"] .readout {
+      flex-wrap: nowrap;
+    }
+    #chart[data-mixtape-chart="models"] .readout span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #chart .mixtape-model-chart {
+      display: grid;
+      gap: 4px;
+      max-height: 235px;
+      overflow-y: auto;
+      padding: 3px;
+    }
+    #chart .mixtape-model-chart button {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      text-align: left;
+      isolation: isolate;
+    }
+    #chart .mixtape-model-chart button::after {
+      right: auto;
+      width: var(--mixtape-model-width);
+      max-width: calc(100% - 2px);
+      opacity: 0.22;
+    }
+    #chart .mixtape-model-chart button::before,
+    #chart .mixtape-model-chart button::after {
+      z-index: -1;
+      pointer-events: none;
+    }
+    #tp-studio {
+      width: min(calc(100% - 24px), 790px);
+      max-height: calc(100dvh - 24px);
+      padding: clamp(14px, 3vw, 28px);
+      border-color: var(--rule);
+      overscroll-behavior: contain;
+    }
+    #tp-studio .tp-studio-header {
+      padding: 0 0 14px;
+      margin: 0 0 18px;
+      gap: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    #tp-studio .tp-studio-label,
+    #tp-studio figcaption {
+      font:
+        600 12px/1.4 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    #tp-studio h2 {
+      margin: 2px 0 0;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.05;
+    }
+    #tp-studio .tp-studio-body {
+      display: grid;
+      grid-template-areas: "controls preview" "actions preview";
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-rows: auto 1fr;
+      gap: 12px clamp(16px, 4vw, 32px);
+      align-items: start;
+    }
+    #tp-studio .tp-studio-controls {
+      grid-area: controls;
+    }
+    #tp-studio .tp-studio-actions {
+      grid-area: actions;
+    }
+    #tp-studio .tp-studio-preview {
+      grid-area: preview;
+      margin: 0;
+      text-align: center;
+    }
+    #tp-studio-canvas {
+      display: block;
+      width: min(100%, 320px);
+      height: auto;
+      margin: 0 auto 8px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+    }
+    #tp-studio fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    #tp-studio legend,
+    #tp-studio .tp-studio-metric {
+      display: block;
+      padding: 0;
+      font-weight: 700;
+    }
+    #tp-studio #tp-studio-track-hint,
+    #tp-studio #tp-studio-privacy,
+    #tp-studio #tp-studio-status {
+      margin: 8px 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #tp-studio #tp-studio-status:empty {
+      margin: 0;
+    }
+    #tp-studio-tracks {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    #tp-studio-tracks li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px 44px;
+      gap: 6px;
+      align-items: center;
+    }
+    #tp-studio select,
+    #tp-studio .tp-studio-track-move,
+    #tp-studio-close,
+    #tp-studio .tp-studio-side label {
+      min-height: 44px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--tile);
+    }
+    #tp-studio select {
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 0.875rem;
+    }
+    #tp-studio-close {
+      flex: 0 0 44px;
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+    #tp-studio .tp-studio-side {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    #tp-studio .tp-studio-side legend,
+    #tp-studio .tp-studio-metric {
+      margin-bottom: 6px;
+    }
+    #tp-studio .tp-studio-side label,
+    #tp-studio .tp-studio-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    #tp-studio .tp-studio-toggle {
+      min-height: 44px;
+      padding-inline: 0;
+      margin-top: 8px;
+    }
+    #tp-studio input {
+      flex: 0 0 auto;
+      margin: 0;
+      accent-color: var(--pop);
+    }
+    #tp-studio .tp-studio-save {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: var(--pop);
+      color: var(--on);
+      font-weight: 750;
+    }
+    #tp-studio button:hover:not(:disabled),
+    #tp-studio select:hover {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+    #tp-studio button:disabled {
+      cursor: default;
+    }
+    @media (max-width: 580px) {
+      #tp-studio .tp-studio-body {
+        grid-template-areas: "controls" "preview" "actions";
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+      }
+    }
+
+    #tpVideo {
+      width: min(94%, 620px);
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow: auto;
+    }
+    #tpVideo .tp-video-heading,
+    #tpVideo .tp-video-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #tpVideo .tp-video-heading {
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    #tpVideo h2 {
+      margin: 2px 0 0;
+      font-size: clamp(24px, 5vw, 32px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+    }
+    #tpVideoClose {
+      min-width: 44px;
+      font-size: 28px;
+    }
+    #tpVideo .tp-video-layout {
+      display: grid;
+      grid-template-columns: minmax(96px, 0.75fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(12px, 3vw, 24px);
+    }
+    #tpVideoCanvas {
+      display: block;
+      width: 100%;
+      max-width: 224px;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      background: #151617;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+    }
+    #tpVideoContent {
+      min-width: 0;
+      margin: 0;
+      padding: 0 0 10px;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    #tpVideoContent legend,
+    #tpVideo .tp-video-preview > label {
+      font-weight: 700;
+    }
+    #tpVideoContent label {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    #tpVideoContent input {
+      flex: none;
+      margin: 0;
+      accent-color: var(--pop);
+    }
+    #tpVideo .tp-video-preview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
+      justify-items: start;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    #tpVideoScene {
+      max-width: 100%;
+      width: 100%;
+    }
+    #tpVideo .tp-video-actions {
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    #tpVideoDownload {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    #tpVideoProgress {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--pop);
+    }
+    #tpVideo .tp-video-hint {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    #tpVideoStatus:not(:empty) {
+      margin-top: 8px;
+    }
+    #tpVideoFallback:not(:empty) {
+      margin: 0 0 12px;
+      color: var(--pop);
+    }
+    #tpVideo .tp-video-layout:has(#tpVideoCanvas[hidden]) { display: block; }
+    @media (max-width: 520px) {
+      #tpVideo .tp-video-controls { display: contents; }
+      #tpVideo .tp-video-preview { grid-area: 1 / 2; margin: 0; align-self: center; }
+      #tpVideoCanvas[hidden] + .tp-video-controls .tp-video-preview { margin-top: 10px; }
+      #tpVideoContent { grid-column: 1 / -1; }
+      #tpVideoFrame { font-size: 14px; line-height: 1.4; }
+      #tpVideo .tp-video-heading { margin-bottom: 10px; }
+      #tpVideo .tp-video-actions { margin-top: 8px; gap: 6px; }
+      #tpVideo .tp-video-layout { grid-template-columns: 36% minmax(0, 1fr); gap: 8px; }
+      #tpVideoScene {
+        padding-inline: 8px;
+        font-size: 14px;
+      }
+    }
+
+    #steps {
+      padding: 0;
+      list-style: none;
+      counter-reset: steps;
+    }
+    #steps li {
+      counter-increment: steps;
+      position: relative;
+      padding-left: 40px;
+      margin: 14px 0;
+    }
+    #steps li::before {
+      content: counter(steps);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      text-align: center;
+      border-radius: 50%;
+      background: var(--tile);
+      color: var(--pop);
+      font-weight: 700;
+    }
+    #copied:not(:empty) {
+      display: block;
+      margin-top: 12px;
+      color: var(--pop);
+    }
+    #error:not(:empty) {
+      margin-bottom: 12px;
+      color: #ffb8ae;
+    }
+    #error:not(:empty) ~ #importHint { display: none; }
+    #merch {
+      order: 4;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+    #merch button {
+      padding: 10px 4px;
+      min-height: 46px;
+      background: var(--tile);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      font-size: 15px;
+    }
+    #merch button:is(:hover, :focus-visible),
+    .finalTrack ~ #merch [data-make="persona"] {
+      border-color: var(--pop);
+      color: var(--pop);
+    }
+    #encore {
+      width: 100%;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .iceLevels {
+      display: grid;
+      gap: 5px;
+      justify-items: center;
+      margin: 8px 0;
+    }
+    .iceLevels button {
+      border-radius: 8px;
+      width: 58%;
+      min-height: 44px;
+      background: var(--tile);
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .iceLevels button:nth-child(2) {
+      width: 78%;
+    }
+    .iceLevels button:nth-child(3) {
+      width: 100%;
+    }
+    .iceLevels button[aria-current] {
+      background: var(--pop);
+      color: var(--on);
+    }
+    .iceLevels button:hover {
+      box-shadow: inset 0 0 0 1px var(--pop);
+    }
+    #encore:has(.monthly) > div:first-child {
+      min-height: 1.5em;
+      font-size: 15px;
+    }
+    .monthly {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .monthly button {
+      position: relative;
+      padding-top: 61px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .monthly button:before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 56px;
+      border-radius: 5px;
+      background: linear-gradient(to top, var(--pop) var(--level), var(--rule) var(--level));
+      opacity: 0.6;
+    }
+    .monthly [data-peak]:before {
+      opacity: 1;
+      outline: 1px solid var(--pop);
+    }
+    .finalTrack #evidence {
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 4px 12px;
+    }
+    .finalTrack #evidence dt {
+      grid-row: 1;
+      font-size: 14px;
+      padding-bottom: 0;
+    }
+    .finalTrack #evidence dd {
+      grid-row: 2;
+      border: 0;
+      text-align: left;
+      padding-top: 0;
+      font-size: 19px;
+      min-width: 0;
+    }
+    @media (max-width: 740px) {
+      #encore:has(.monthly) > div:first-child {
+        min-height: 3em;
+      }
+      #merch {
+        grid-template-columns: 1fr 1fr;
+      }
+      #modes {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 4px;
+      }
+      #modes select {
+        max-width: 100%;
+        width: 100%;
+        font-size: 14px;
+        min-width: 0;
+        padding-inline: 5px;
+      }
+      #toFinale {
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .finalTrack #evidence {
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+      }
+      .finalTrack #evidence :is(dt, dd) {
+        grid-row: auto;
+        padding: 5px 0;
+        font-size: 16px;
+        border-top: 1px solid var(--rule);
+      }
+      .finalTrack #evidence dd {
+        text-align: right;
+      }
+    }
+    @media (max-width: 360px) {
+      #modes select {
+        font-size: 13px;
+        padding-inline: 2px;
+      }
+      #merch button {
+        font-size: 14px;
+      }
+    }
+    /* Magic UI Ripple adapted to the grooves of a record. */
+    .album {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+    #wave {
+      width: 55%;
+      gap: 1%;
+    }
+    #record {
+      position: absolute;
+      right: -4%;
+      top: 50%;
+      translate: 0 -50%;
+      width: 45%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #161714;
+      pointer-events: none;
+    }
+    #record i {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid var(--pop);
+      width: calc(32% + var(--i) * 8%);
+      aspect-ratio: 1;
+      opacity: calc(0.78 - var(--i) * 0.055);
+    }
+    #record:before,
+    #record:after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+    #record:before {
+      inset: 2%;
+      background: repeating-conic-gradient(
+        from 15deg,
+        transparent 0deg 120deg,
+        #c4ff5770 149deg,
+        transparent 156deg 180deg
+      );
+    }
+    #record:after {
+      inset: 37%;
+      background:
+        radial-gradient(circle, #151617 12%, transparent 13%), conic-gradient(#c4ff57 72%, #fafaf6 0);
+    }
+    #exampleView #beat {
+      width: 44px;
+      height: 44px;
+      position: absolute;
+      bottom: 2px;
+      right: 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #151617;
+      background: var(--pop);
+      font-size: 17px;
+      line-height: 1;
+    }
+    #exampleView #beat:is(:hover, :focus-visible) {
+      outline: 2px solid #151617;
+      outline-offset: -4px;
+    }
+    #index {
+      isolation: isolate;
+    }
+    #index .needle {
+      position: absolute;
+      inset: -5px;
+      border: 1px solid transparent;
+      border-top-color: var(--pop);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #beat {
+        display: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes groove {
+        50% {
+          transform: translate(-50%, -50%) scale(0.9);
+        }
+      }
+      @keyframes spindle {
+        to {
+          rotate: 360deg;
+        }
+      }
+      @keyframes amplitude {
+        0%,
+        100% {
+          transform: scaleY(0.84);
+        }
+        28% {
+          transform: scaleY(1.2);
+        }
+        62% {
+          transform: scaleY(0.54);
+        }
+        82% {
+          transform: scaleY(1.04);
+        }
+      }
+      @keyframes growBar {
+        from {
+          transform: scaleY(0.02);
+        }
+      }
+      @keyframes growAcross {
+        from {
+          transform: scaleX(0.04);
+        }
+      }
+      @keyframes dial {
+        0% {
+          opacity: 0.3;
+          transform: rotate(-135deg) scale(0.95);
+        }
+        40% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: rotate(225deg) scale(1.14);
+        }
+      }
+      #record {
+        animation: spindle 8s linear infinite;
+      }
+      #record i {
+        animation: groove 2.4s ease-in-out calc(var(--i) * 0.06s) infinite;
+      }
+      #wave i {
+        animation: amplitude var(--period) ease-in-out var(--offset) infinite;
+      }
+      .album.paused :is(#wave i, #record, #record i),
+      body:has(dialog[open]) .album :is(#wave i, #record, #record i) {
+        animation-play-state: paused;
+      }
+      #index .needle {
+        animation: dial 0.52s ease-out;
+      }
+      #intro section > *,
+      #exampleView > .track,
+      #steps li {
+        animation: up 0.33s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+        animation-delay: var(--delay, 0ms);
+      }
+      #title,
+      #steps li:nth-child(2) {
+        --delay: 45ms;
+      }
+      #lede,
+      #steps li:nth-child(3) {
+        --delay: 90ms;
+      }
+      #intro .actions {
+        --delay: 130ms;
+      }
+      #intro section > .muted {
+        --delay: 165ms;
+      }
+      .track,
+      .btn,
+      #merch button,
+      .iceLevels button,
+      .tp-studio-track-move {
+        transition:
+          transform 0.16s ease-out,
+          background-color 0.16s,
+          color 0.16s,
+          box-shadow 0.16s;
+      }
+      @media (hover: hover) {
+        .track:hover {
+          transform: translateX(4px);
+          color: var(--pop);
+        }
+        .btn:not(:disabled):hover,
+        #merch button:hover,
+        .iceLevels button:hover {
+          transform: translateY(-2px);
+        }
+      }
+      button:not(:disabled):active {
+        translate: 0 1px;
+      }
+      #progress button:before {
+        transition:
+          transform 0.18s,
+          background 0.18s;
+      }
+      #progress button[aria-current="true"]:before {
+        transform: scaleY(1.65);
+      }
+      .monthly button:before,
+      #chart .bars button:after {
+        transform-origin: bottom;
+        animation: growBar 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--lag) backwards;
+        transition: opacity 0.12s;
+      }
+      #chart .mixtape-model-chart button:after {
+        transform-origin: left;
+        animation: growAcross 0.38s ease-out var(--lag) backwards;
+      }
+      #chart .heatmap button:after {
+        transition: transform 0.13s ease-out;
+      }
+      #chart .heatmap button[data-current]:after {
+        transform: scale(0.76);
+      }
+      dialog[open]::backdrop {
+        animation: veil 0.18s ease-out;
+      }
+      @keyframes veil {
+        from {
+          opacity: 0;
+        }
+      }
+    }
+  </style>
+    <header>
+      <button class="brand" id="home"><span class="mark"></span>Threadprint</button
+      ><span class="tag" id="badge">Unofficial / T3 Code</span
+      ><button class="link" id="open">Import JSON</button>
+    </header>
+    <main id="intro">
+      <section>
+        <div class="label" id="season">2026 / T3 Code</div>
+        <h1 id="title">Your coding<br />mixtape.</h1>
+        <p id="lede">Play your year in T3 Code, from your first prompt to your biggest rabbit hole.</p>
+        <div class="actions">
+          <button class="btn primary" id="reopen" hidden>Open my private recap</button>
+          <button class="link" id="forgetImport" hidden>Forget imported recap</button>
+          <button class="btn primary" id="begin">Create my recap in T3 Code</button
+          ><button class="btn" id="demo">Play demo →</button>
+        </div>
+        <span class="muted">Local analysis. No account. No chat uploads.</span>
+      </section>
+      <div id="exampleView"></div>
+    </main>
+    <dialog id="ready" aria-labelledby="readyTitle">
+      <div class="label" id="readyYear"></div>
+      <h2 id="readyTitle">Your mixtape is ready.</h2>
+      <p id="contents"></p>
+      <p id="importMemory" hidden>You can reopen this import in this tab until you forget it or reload.</p>
+      <p class="muted">Keep the ZIP, HTML and JSON private. To share a moment, preview an image inside the recap.</p>
+      <div class="actions">
+        <button class="btn primary" id="playPrivate">Play my recap →</button>
+        <button class="link" id="cancelPrivate">Not now</button>
+      </div>
+    </dialog>
+    <dialog id="importer" aria-labelledby="importTitle">
+      <div class="row">
+        <h2 id="importTitle">Create your mixtape</h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div role="alert" id="error"></div>
+      <p>Ask T3 Code to read your history locally and create a private ZIP.</p>
+      <label>Recap year <select id="exportYear"><option value="">This year</option></select></label>
+      <p><label><input type="checkbox" id="withWords" /> Include frequent words and phrases from a fixed list</label></p>
+      <button class="btn primary" id="promptCopy">Copy request for T3 Code</button>
+      <span role="status" class="muted" id="copied"></span>
+      <ol id="steps">
+        <li><b>Paste and send the request</b> in a T3 Code thread on the machine with your history.</li>
+        <li><b>Download threadprint.zip</b> to this device.</li>
+        <li><b>Extract the ZIP</b> in Files, then open <b>threadprint.html</b> in Chrome. It works offline.</li>
+      </ol>
+      <details id="repair">
+        <summary>Can’t open the download?</summary>
+        <p><b>Link shows a server path?</b> Use Download in T3’s file viewer if available, or copy the ZIP through your existing file transfer. A server path won’t work in your phone’s browser.</p>
+        <p><b>Before going offline,</b> save <b>index.html</b> and <b>threadprint.json</b> as backups. If the extracted story won’t play, open index.html in Chrome and choose Import JSON → threadprint.json.</p>
+        <p><b>No ZIP?</b> Ask T3 to retry in a fresh private folder with both current files. If the year was empty, choose another recap year above and copy the request again.</p>
+        <p><b>Hard links unavailable?</b> Ask T3 to retry in a fresh private folder. Keep <b>--story index.html</b> and your options, but remove <b>--zip</b>. After success, download <b>threadprint.html</b> instead of the ZIP and open it directly in Chrome. Keep the same backups and all recap files private.</p>
+      </details>
+      <details>
+        <summary style="cursor: pointer; margin-top: 14px">Preview request</summary>
+        <code id="request"></code>
+      </details>
+      <details>
+        <summary style="cursor: pointer; margin-top: 14px">Run it yourself</summary>
+        <p>
+          Download the <a href="https://t3.neekoras.com/wrapped.py" download>Python 3.9+ exporter</a> and
+          <a href="https://t3.neekoras.com/index.html" download="index.html">story template</a> into a fresh private folder on the T3 server. In
+          that folder, run:
+        </p>
+        <code id="command"></code>
+        <p class="muted">
+          Windows: use <b>py</b> instead of python3. Add <b>--timezone America/New_York</b> to override
+          server time. The exporter uses the selected year’s retained history from one database.
+        </p>
+      </details>
+      <p id="importHint">
+        Already have <b>threadprint.json</b>? Open it here. It stays in this tab. Never select your
+        database.
+      </p>
+      <button id="drop">Choose or drop your JSON ↗</button
+      ><input type="file" accept=".json,application/json" hidden id="file" />
+    </dialog>
+    <main id="story" hidden>
+      <aside id="list"></aside>
+      <section id="controls">
+        <div id="modes">
+          <select id="voice" aria-label="Narrator tone">
+            <option value="0">Friendly</option>
+            <option value="1" selected>Unhinged</option>
+            <option value="2">Brutal</option>
+          </select>
+          <button id="toFinale" class="link">Finale ↗</button>
+          <select id="length" aria-label="Recap length">
+            <option value="short">Highlights</option>
+            <option value="all">All stories</option>
+          </select>
+        </div>
+        <div id="progress"></div>
+        <select id="jump" aria-label="Jump to story" hidden></select>
+        <article id="stage">
+          <div id="storyText" aria-live="polite" aria-atomic="true">
+            <div class="label" id="kicker"></div>
+            <h1 id="headline"></h1>
+            <p id="reaction"></p>
+          </div>
+          <dl id="evidence"></dl>
+          <section id="encore" hidden aria-label="Your year by month"></section>
+          <section id="chart" hidden></section>
+        </article>
+
+        <nav>
+          <button class="btn" id="prev" aria-label="Previous slide">←</button
+          ><small id="index" class="radial-progress"></small
+          ><button class="btn primary" id="next">Next →</button>
+        </nav>
+        <section id="merch" aria-label="Create something to share">
+          <button data-make="album">Album cover</button>
+          <button data-make="quiz">Guess my stats</button>
+          <button data-make="persona">Personality card</button>
+          <button data-make="video">Recap video</button>
+        </section>
+        <div id="outputs">
+          <select id="format" aria-label="Image size">
+            <option value="1080,1350">Portrait</option>
+            <option value="1080,1920">Story</option>
+            <option value="1080,1080">Square</option>
+            <option value="1600,900">Wide</option></select
+          ><button class="btn accent" id="inspect">Preview &amp; share</button>
+        </div>
+        <div class="muted" role="status" id="notice"></div>
+        <details id="method">
+          <summary>How this was counted</summary>
+          <p id="details"></p>
+        </details>
+        <dialog id="preview" aria-label="Share image preview">
+          <div class="row">
+            <strong>Image preview</strong><button id="dismiss" aria-label="Close preview">×</button>
+          </div>
+          <p><label><input id="showFacts" type="checkbox" /> Include this story’s details</label></p>
+          <div class="muted" id="shareHint"></div>
+          <canvas id="poster" width="1080" height="1350" role="img"></canvas>
+          <div id="posterActions">
+            <button class="btn primary" id="downloadPreview">Save PNG ↓</button>
+            <button class="btn" id="shareImage" hidden>Share PNG</button>
+            <button class="link" id="copy">Copy image</button>
+          </div>
+          <div role="status" id="posterNotice"></div>
+        </dialog>
+        <button class="link" id="finish">Close recap</button>
+      </section>
+    </main>
+    <dialog id="tp-studio" aria-labelledby="tp-studio-title" aria-describedby="tp-studio-privacy">
+      <header class="tp-studio-header">
+        <div>
+          <span class="tp-studio-label">/// Share studio</span>
+          <h2 id="tp-studio-title"></h2>
+        </div>
+        <button id="tp-studio-close" type="button" autofocus aria-label="Close share studio">×</button>
+      </header>
+      <div class="tp-studio-body">
+        <div class="tp-studio-controls">
+          <fieldset id="tp-studio-album" hidden>
+            <legend>Track list</legend>
+            <p id="tp-studio-track-hint"></p>
+            <ol id="tp-studio-tracks"></ol>
+          </fieldset>
+          <div id="tp-studio-quiz" hidden>
+            <label class="tp-studio-metric" for="tp-studio-metric">Question</label>
+            <select id="tp-studio-metric"></select>
+            <fieldset class="tp-studio-side">
+              <legend>Image to save</legend>
+              <label><input type="radio" name="tp-studio-side" value="question" checked /> Question</label>
+              <label><input type="radio" name="tp-studio-side" value="answer" /> Answer</label>
+            </fieldset>
+          </div>
+          <label id="tp-studio-stat-control" class="tp-studio-toggle" hidden>
+            <input id="tp-studio-stats" type="checkbox" /> <span id="tp-studio-stat-label"></span>
+          </label>
+          <p id="tp-studio-privacy"></p>
+        </div>
+        <figure class="tp-studio-preview">
+          <canvas id="tp-studio-canvas" width="1080" height="1350" role="img"></canvas>
+          <figcaption>PNG preview · 1080 × 1350</figcaption>
+        </figure>
+        <div class="tp-studio-actions">
+          <button id="tp-studio-save" class="tp-studio-save" type="button">Save PNG</button>
+          <p id="tp-studio-status" role="status"></p>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="tpVideo" aria-labelledby="tpVideoTitle">
+      <div class="tp-video-heading">
+        <div>
+          <div class="label" id="tpVideoMeta">9:16 · Silent · Local</div>
+          <h2 id="tpVideoTitle">Recap video</h2>
+        </div>
+        <button type="button" class="link" id="tpVideoClose" autofocus aria-label="Close video export">
+          ×
+        </button>
+      </div>
+      <p id="tpVideoFallback" class="tp-video-hint"></p>
+      <div class="tp-video-layout">
+        <canvas id="tpVideoCanvas" width="720" height="1280" role="img" aria-label="Video preview"></canvas>
+        <div class="tp-video-controls">
+          <fieldset id="tpVideoContent">
+            <legend>Include in video</legend>
+            <label><input id="tpVideoPersona" type="checkbox" checked /> My Threadprint persona</label>
+            <label><input id="tpVideoActivity" type="checkbox" /> Activity totals</label>
+            <label id="tpVideoHighlightsLabel"
+              ><input id="tpVideoHighlights" type="checkbox" /> Personal records</label
+            >
+            <p class="tp-video-hint">
+              No prompt words, model names or exact times.
+            </p>
+          </fieldset>
+          <div class="tp-video-preview">
+            <label for="tpVideoScene">Preview scene</label>
+            <select id="tpVideoScene" aria-describedby="tpVideoFrame"></select>
+            <span id="tpVideoFrame" class="tp-video-hint"></span>
+            <button type="button" class="link" id="tpVideoPlay">Play preview</button>
+          </div>
+        </div>
+      </div>
+      <div class="tp-video-actions">
+        <button type="button" class="btn primary" id="tpVideoRecord">Record video</button>
+        <button type="button" class="btn" id="tpVideoCancel" hidden>Cancel recording</button>
+        <a class="btn primary" id="tpVideoDownload" hidden>Download video ↓</a>
+      </div>
+      <progress id="tpVideoProgress" aria-label="Recording progress" max="1" value="0" hidden></progress>
+      <p id="tpVideoStatus" class="tp-video-hint" role="status"></p>
+    </dialog>
+
+    <footer>
+      <span>Unofficial fan project · Not affiliated with T3 Tools</span
+      ><button class="link" id="privacy">How it works</button>
+    </footer>
+    <script id="local" type="application/json">
+      null
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        fmt = (n) => n.toLocaleString("en-US"),
+        pad = (n) => String(n).padStart(2, "0");
+      const palettes = [
+        ["#5428fb", "#fffaf1", "#d6ff59"],
+        ["#ff673d", "#211623", "#fff4cf"],
+        ["#16141b", "#fffbeb", "#f7a6ed"],
+        ["#d6ff59", "#18151d", "#5836fd"],
+        ["#fab9ec", "#13111c", "#562fff"],
+      ];
+      function type(ctx, text, x, y, size, color, max = 926, face = "system-ui, sans-serif", weight = 700) {
+        ctx.fillStyle = color;
+        ctx.font = `${weight} ${size}px ${face}`;
+        ctx.fillText(text, x, y, max);
+      }
+      function weave(ctx, x, y, r, seed, ink, turn = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(turn);
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = r * 0.009;
+        const lobes = 3 + (seed % 5);
+        for (let i = 0; i < 112; i++) {
+          const t = (i * Math.PI) / 56,
+            radius = r * (0.56 + 0.13 * Math.sin(lobes * t));
+          ctx.beginPath();
+          ctx.ellipse(
+            Math.cos(t) * radius,
+            Math.sin(t) * radius,
+            r * 0.54,
+            r * 0.186,
+            t * 1.5 + seed * 0.08,
+            0,
+            Math.PI * 2,
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      // Turn only the graphic in an open preview. PNG rendering remains deterministic.
+      let spinFrame,
+        previewTurn = 0;
+      function spinPreview(dialog, paint) {
+        cancelAnimationFrame(spinFrame);
+        if (motion.matches) return;
+        const start = performance.now();
+        let last = -50;
+        function spin(now) {
+          if (!dialog.open || document.hidden) return;
+          const t = motion.matches ? 1 : Math.min(1, (now - start) / 4400);
+          if (t === 1 || now - start - last >= 40) {
+            last = now - start;
+            previewTurn = t === 1 ? 0 : Math.PI * 2 * (1 - (1 - t) ** 2);
+            try {
+              paint();
+            } finally {
+              previewTurn = 0;
+            }
+          }
+          if (t < 1) spinFrame = requestAnimationFrame(spin);
+        }
+        spinFrame = requestAnimationFrame(spin);
+      }
+      function explain(card) {
+        if (card.deluxeFact) return card.deluxeFact;
+        const c = new Proxy(data.counts, { get: (o, k) => o[k] ?? 0 });
+        const n = card.big,
+          days = Object.keys(data.days).length;
+        const unit = data.legacy ? "runs" : "prompts";
+        const word = (one, many = one + "s") => (n === "1" ? one : many);
+        switch (card.tag) {
+          case "Opening credits":
+            return [
+              "T3 recorded ",
+              n + " " + word("run"),
+              ` across ${fmt(c.projects)} ${c.projects === 1 ? "project" : "projects"}, including agent work.`,
+            ];
+          case "Thread count":
+            return ["", `${n} of ${fmt(c.created)} threads`, " created this year are marked settled."];
+          case "Model chart":
+            return ["", n, ` led with ${fmt(data.models[0][1])} runs, including subagents.`];
+          case "You vs. your agents":
+            return ["Your top model was ", n, `. Your subagents’ top model was ${data.delegated[0][0]}.`];
+          case "Behind the scenes":
+            return ["T3 logged ", n + " shell command " + word("attempt"), " during your runs."];
+          case "Rapid fire":
+            return ["In your busiest hour, you sent ", n + " prompts", "."];
+          case "Prompt range":
+            return [
+              "You sent ",
+              n + " " + word("prompt"),
+              ` with three words or fewer. Your longest had ${fmt(c.longest)}.`,
+            ];
+          case "The eras":
+          case "Changing lanes":
+            return ["You switched models ", n + " " + word("time"), " within ongoing threads."];
+          case "Token ledger":
+            return [
+              "Your main agents reported ",
+              n + " tokens",
+              ` across ${fmt(c.covered)} turns with complete usage data.`,
+            ];
+          case "Activity":
+            return [
+              data.legacy ? "T3 recorded runs on " : "You sent prompts on ",
+              n + " " + word("day"),
+              `. Your longest streak was ${c.streak} ${c.streak === 1 ? "day" : "days"}.`,
+            ];
+          case "Peak day":
+            return [
+              "Your busiest day was " + card.caption.split(" on ")[1] + ", with ",
+              n + " " + unit,
+              ".",
+            ];
+          case "Body clock":
+            return [
+              "Your busiest hour started at ",
+              n,
+              `, with ${fmt(data.hours[parseInt(n, 10)])} ${unit} across all days.`,
+            ];
+          case "Your vocabulary":
+          case "On repeat":
+            return [
+              "You used ",
+              n,
+              ` ${fmt((card.tag === "On repeat" ? data.phrases : data.words)[0][1])} times in your prompts.`,
+            ];
+          case "The comeback":
+            return [
+              data.legacy ? "One thread had runs on " : "You sent prompts in the same thread on ",
+              `${n} of ${days} active days`,
+              ".",
+            ];
+          case "Family tree":
+            return c.family >= 10
+              ? ["One thread spawned ", n + " direct subagents", "."]
+              : ["T3 created ", n + " subagent " + word("thread"), " this year."];
+          case "Multitasking":
+            return ["At your busiest moment, ", n + " runs", " were active at once."];
+          case "Reality check":
+            return ["T3 marked ", n + " " + word("run"), " as interrupted."];
+          case "Pocket edition":
+            return ["You sent ", `${n} of ${fmt(c.prompts)} prompts`, " from mobile."];
+          case "Photo finish":
+            return ["Your two most requested models were ", n + " " + word("run"), " apart."];
+          case "The breakup":
+            return [
+              "You last used a once-frequent model ",
+              n + " days",
+              " before your latest recorded model choice.",
+            ];
+          case "Sixty seconds":
+            return ["You sent ", n + " prompts", " in just 60 seconds."];
+          case "Ten minute sprint":
+            return ["You sent ", n + " prompts", " in ten minutes."];
+          case "On a roll":
+            return [
+              data.legacy ? "T3 recorded runs for " : "You sent prompts for ",
+              n + " days in a row",
+              ".",
+            ];
+          case "Weekend shift":
+            return ["", n, ` of your ${unit} fell on Saturdays and Sundays.`];
+          case "Midnight club":
+            return ["One night, you sent ", n + " prompts", " between midnight and 5 AM."];
+          case "Home base":
+            return ["One project accounted for ", n, " of your prompts with a known project."];
+          case "Marathon":
+            return ["You sent ", n + " prompts", " in a single thread."];
+          case "Scope creep":
+            return ["You started a thread with ten words or fewer. Then came ", n + " follow-ups", "."];
+          case "One and done":
+            return ["You started ", n + " " + word("thread"), " with just one prompt from you this year."];
+          case "Dust it off":
+            return ["You went ", n + " calendar days", " between prompts in the same thread."];
+          case "The handoff":
+            return [
+              "You switched between web and mobile within five minutes ",
+              n + " " + word("time"),
+              " in ongoing threads.",
+            ];
+          case "Double duty":
+            return ["You used both web and mobile on ", `${n} of ${days} active days`, "."];
+          case "Two screens":
+            return ["You used both web and mobile in ", n + " " + word("thread"), "."];
+          case "Just one thing":
+            return ["You used “just” ", n + " times", " in your prompts."];
+          case "Course corrections":
+            return ["You wrote “no”, “actually”, “wait” or “instead” ", n + " times", "."];
+          case "Manners check":
+            return ["You wrote “please”, “thank” or “thanks” ", n + " " + word("time"), "."];
+          case "Solo act":
+            return ["You created ", "no subagent threads", " this year."];
+          case "Delegation pyramid":
+            return ["Your deepest chain of subagents went ", n + " levels", " below the original thread."];
+          case "Rabbit hole":
+            return [
+              "The subagents under one thread logged ",
+              n + " runs",
+              ", including work they delegated.",
+            ];
+          case "Recovery arc":
+            return [
+              "After a failure, the next run in that thread finished successfully ",
+              n + " " + word("time"),
+              ".",
+            ];
+          case "Branch office":
+            return ["", n + " threads", " had a separate working directory recorded."];
+          case "Long haul":
+            return [
+              "Your longest recorded run lasted ",
+              n.replace("h", " hours"),
+              ", including wait time.",
+            ];
+          case "Agent time":
+            return [
+              "Your runs added up to ",
+              n.replace("h", " hours"),
+              ", counting parallel runs separately.",
+            ];
+          case "Cache hit":
+            return ["", n, " of your reported input tokens came from the cache."];
+          case "Fork in the road":
+            return ["", n + " " + word("thread"), " branched off another thread."];
+          case "Your threadprint":
+            return ["", n, ". " + card.bio[0]];
+          default:
+            return ["", n, " " + card.caption];
+        }
+      }
+      function blockText(ctx, text, top, height, size, ink) {
+        let lines;
+        const segments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+        do {
+          ctx.font = `650 ${size}px system-ui, sans-serif`;
+          lines = [""];
+          for (const token of text.split(" ")) {
+            const line = (lines.at(-1) + " " + token).trim();
+            if (ctx.measureText(line).width <= 930) {
+              lines[lines.length - 1] = line;
+              continue;
+            }
+            if (lines.at(-1)) lines.push("");
+            // Split overlong unspaced words at grapheme boundaries, never UTF-16 units.
+            const parts = segments ? Array.from(segments.segment(token), (part) => part.segment) : Array.from(token);
+            for (const part of parts) {
+              if (ctx.measureText(lines.at(-1) + part).width > 930) lines.push(part);
+              else lines[lines.length - 1] += part;
+            }
+          }
+          if (lines.length * size * 1.14 <= height && lines.every((s) => ctx.measureText(s).width <= 930))
+            break;
+          size -= 2;
+        } while (size > 0);
+        ctx.fillStyle = ink;
+        lines.forEach((line, i) => ctx.fillText(line, 70, top + size * (1 + i * 1.14), 930));
+      }
+      const dayLabel = new Intl.DateTimeFormat("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+      function renderChart(kind) {
+        const chart = $("chart");
+        chart.replaceChildren();
+        chart.hidden = !kind;
+        chart.dataset.mixtapeChart = kind || "";
+        if (!kind) return;
+
+        const daily = kind === "calendar",
+          model = kind === "models",
+          unit = model || data.legacy ? "run" : "prompt",
+          dayMs = 86400000,
+          start = Date.UTC(data.year, 0, 1),
+          july = Date.UTC(data.year, 6, 1),
+          offset = new Date(start).getUTCDay();
+        const dayAt = (i) => new Date(start + i * dayMs);
+        const days = daily
+          ? Array.from({ length: (Date.UTC(data.year + 1, 0, 1) - start) / dayMs }, (_, i) => {
+              const date = dayAt(i),
+                key = date.toISOString().slice(0, 10);
+              return { date, key, value: data.days[key] ?? 0 };
+            })
+          : [];
+        const values = daily
+          ? days.map((day) => day.value)
+          : model
+            ? data.models.map(([, n]) => n)
+            : data.hours;
+        const max = Math.max(1, ...values),
+          sum = (items) => items.reduce((a, b) => a + b, 0),
+          total = sum(values),
+          amount = (n) => `${fmt(n)} ${unit}${n === 1 ? "" : "s"}`;
+        function percent(n) {
+          if (!total) return "—";
+          const share = (n / total) * 100;
+          if (share > 0 && share < 0.1) return "<0.1%";
+          return share.toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
+        }
+        const shortDate =
+          daily && new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+        const monthName = daily && new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+        const personal = model && new Map(data.personal ?? []),
+          delegated = model && new Map(data.delegated ?? []);
+        const bands = ["Overnight", "Morning", "Afternoon", "Evening"];
+        const hours = (first, last) => `${pad(first)}:00–${pad(last)}:59`;
+        function period(first, end) {
+          const counts = values.slice(first, end);
+          return `${amount(sum(counts))} · ${counts.filter((n) => n > 0).length}/${counts.length} active days`;
+        }
+        function breakdown(i, label) {
+          if (daily) {
+            const day = days[i].date;
+            const sunday = i - day.getUTCDay(),
+              weekStart = Math.max(0, sunday),
+              weekEnd = Math.min(values.length, sunday + 7),
+              monthStart = i - day.getUTCDate() + 1,
+              monthEnd = (Date.UTC(data.year, day.getUTCMonth() + 1, 1) - start) / dayMs;
+            const startLabel = shortDate.format(days[weekStart].date),
+              endLabel = shortDate.format(days[weekEnd - 1].date);
+            return [
+              [`Week · ${startLabel}–${endLabel}`, period(weekStart, weekEnd)],
+              [monthName.format(day), period(monthStart, monthEnd)],
+            ];
+          }
+          if (model) {
+            const attributed = (group) => (group.has(label) ? amount(group.get(label)) : "Not listed");
+            return [
+              ["Share of listed model runs", percent(values[i])],
+              ["Your runs", attributed(personal)],
+              ["Subagent runs", attributed(delegated)],
+            ];
+          }
+          const band = Math.floor(i / 6),
+            first = band * 6,
+            bandTotal = sum(values.slice(first, first + 6));
+          return [
+            ["Share of all activity", percent(values[i])],
+            [`${bands[band]} · ${hours(first, first + 5)}`, `${amount(bandTotal)} · ${percent(bandTotal)}`],
+          ];
+        }
+
+        chart.setAttribute(
+          "aria-label",
+          daily ? `Daily ${unit}s in ${data.year}` : model ? "Runs by model" : `${unit}s by hour`,
+        );
+        const readout = document.createElement("div");
+        readout.className = "readout";
+        const labelText = document.createElement("span"),
+          count = document.createElement("strong");
+        readout.append(labelText, count);
+        const plot = document.createElement("div");
+        plot.className = daily ? "heatmap" : model ? "mixtape-model-chart" : "bars";
+        const details = document.createElement("dl");
+        details.className = "mixtape-chart-details";
+        details.setAttribute("aria-live", "polite");
+        const hint = document.createElement("div");
+        hint.className = "chartHint";
+        const item = daily ? "day" : model ? "model" : "hour";
+        hint.textContent = matchMedia("(pointer: coarse)").matches
+          ? `Tap a ${item} for its breakdown.`
+          : `Hover over a ${item} or use the arrow keys.`;
+        if (model) hint.append(" The export may omit some models from either run split.");
+        chart.append(readout, plot, details, hint);
+
+        const cells = [];
+        let selected,
+          peak = 0;
+        function highlight(i) {
+          const cell = cells[i];
+          if (!cell || selected === cell) return;
+          if (selected) {
+            selected.tabIndex = -1;
+            selected.removeAttribute("data-current");
+            selected.removeAttribute("aria-current");
+          }
+          selected = cell;
+          selected.tabIndex = 0;
+          selected.dataset.current = "";
+          selected.setAttribute("aria-current", "true");
+          labelText.textContent = cell.dataset.label;
+          count.textContent = cell.dataset.count;
+          details.replaceChildren(
+            ...breakdown(i, cell.dataset.label).flatMap(([name, value]) => {
+              const term = document.createElement("dt"),
+                definition = document.createElement("dd");
+              term.textContent = name;
+              definition.textContent = value;
+              return [term, definition];
+            }),
+          );
+        }
+        for (let i = 0; i < values.length; i++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.tabIndex = -1;
+          const value = values[i];
+          let label;
+          if (daily) {
+            const { date: d, key } = days[i];
+            label = dayLabel.format(d);
+            cell.dataset.day = key;
+            // Sunday starts each column. Reserve one row for each half's month labels.
+            const half = d.getTime() >= july ? july : start,
+              row = half === july ? 10 : 1;
+            const week = Math.floor(((d - half) / dayMs + new Date(half).getUTCDay()) / 7);
+            const column = 1 + Math.floor((offset + i) / 7);
+            cell.style.setProperty("--full-year", `${2 + d.getUTCDay()} / ${column}`);
+            cell.style.gridArea = `${row + 1 + d.getUTCDay()} / ${1 + week}`;
+            cell.style.setProperty("--level", value ? 0.3 + 0.7 * Math.sqrt(value / max) : 0);
+            if (d.getUTCDate() === 1) {
+              const month = document.createElement("span");
+              month.textContent = d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+              month.style.gridArea = `${row} / ${1 + week} / auto / span 3`;
+              month.style.setProperty("--full-year", `1 / ${column} / auto / span 3`);
+              plot.append(month);
+            }
+          } else if (model) {
+            label = data.models[i][0];
+            cell.style.setProperty("--mixtape-model-width", `${(value / max) * 100}%`);
+            const name = document.createElement("span"),
+              runs = document.createElement("span");
+            name.textContent = label;
+            runs.textContent = fmt(value);
+            cell.append(name, runs);
+          } else {
+            label = hours(i, i);
+            cell.style.setProperty("--level", value / max);
+            if (i % 6 === 0) cell.dataset.tick = pad(i) + ":00";
+          }
+          if (!model && value === max) peak = i;
+          cell.dataset.label = label;
+          cell.dataset.count = amount(value);
+          cell.setAttribute("aria-label", `${label}: ${cell.dataset.count}`);
+          cell.onpointerenter = cell.onfocus = cell.onclick = () => highlight(i);
+          cell.onkeydown = (e) => {
+            const step = daily ? 7 : 1;
+            const index = {
+              ArrowUp: i - 1,
+              ArrowDown: i + 1,
+              ArrowLeft: i - step,
+              ArrowRight: i + step,
+              Home: 0,
+              End: values.length - 1,
+            }[e.key];
+            if (typeof index !== "number") return;
+            e.preventDefault();
+            e.stopPropagation();
+            cells[index]?.focus({ preventScroll: !model });
+          };
+          cells.push(cell);
+          plot.append(cell);
+        }
+        highlight(peak);
+        if (!model)
+          plot.onpointermove = (e) => {
+            if (e.pointerType !== "touch") return;
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            if (target?.matches("button") && plot.contains(target)) highlight(cells.indexOf(target));
+          };
+      }
+      let ticker;
+      function present(card, direction) {
+        const [prefix, value, suffix] = explain(card);
+        const firstReveal = $("kicker").textContent !== card.tag;
+        const highlight = document.createElement("strong");
+        highlight.textContent = value;
+        $("headline").replaceChildren(prefix, highlight, suffix);
+        $("headline").setAttribute("aria-label", prefix + value + suffix);
+        $("kicker").textContent = card.tag;
+        $("reaction").textContent = card.bio?.[1] || card.title;
+        $("evidence").replaceChildren();
+        for (const [name, amount] of card.rows) {
+          const key = document.createElement("dt"),
+            val = document.createElement("dd");
+          key.textContent = name;
+          val.textContent = amount;
+          $("evidence").append(key, val);
+        }
+        renderChart(card.tag === "Model chart" ? "models" : card.graph);
+        const stage = $("stage");
+        const current = getComputedStyle(stage).transform;
+        const x = current === "none" ? 0 : new DOMMatrix(current).m41;
+        stage.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        cancelAnimationFrame(ticker);
+        if (motion.matches) return;
+        const easing = "cubic-bezier(.16,1,.3,1)";
+        stage
+          .querySelectorAll(".monthly button,.bars button,.mixtape-model-chart button")
+          .forEach((bar, i) => bar.style.setProperty("--lag", `${i * 11}ms`));
+        stage
+          .querySelectorAll("#evidence>*,.iceLevels button,.heatmap,.mixtape-chart-details")
+          .forEach((item, i) => {
+            const row = item.matches("dt,dd") ? Math.floor(i / 2) : i;
+            item.animate(
+              [
+                { opacity: 0.2, transform: "translateY(7px)" },
+                { opacity: 1, transform: "none" },
+              ],
+              { duration: 260, delay: 45 + row * 28, easing, fill: "backwards" },
+            );
+          });
+        stage.animate(
+          [
+            {
+              opacity: 0.48,
+              transform: `translateX(${x || direction * Math.min(26, innerWidth * 0.04)}px)`,
+            },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: direction ? 260 : 155, easing },
+        );
+        $("reaction").animate(
+          [
+            { opacity: 0, transform: "translateY(6px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 210, delay: 65, fill: "backwards", easing },
+        );
+        // Native Magic UI ticker adaptation. Only count on the opening story.
+        if (!firstReveal || card.tag !== "Opening credits" || direction || !data.counts.runs) return;
+        const el = highlight,
+          total = data.counts.runs;
+        const start = performance.now();
+        function step(t) {
+          const p = Math.min(1, Math.max(0, (t - start) / 480));
+          el.textContent =
+            p === 1 ? value : value.replace(card.big, fmt(Math.round(total * (1 - (1 - p) ** 4))));
+          if (p < 1) ticker = requestAnimationFrame(step);
+        }
+        ticker = requestAnimationFrame(step);
+      }
+      motion.onchange = () => {
+        if (motion.matches && cards.length) present(cards[pos], 0);
+      };
+      let previewRevision = 0;
+      function canvasContext(canvas, options) {
+        try {
+          return canvas.getContext("2d", options);
+        } catch {
+          return null;
+        }
+      }
+      function imageUnavailable() {
+        $("notice").textContent = "Images are unavailable in this browser. You can still read every story.";
+        $("notice").scrollIntoView({ block: "nearest" });
+      }
+      function previewImage() {
+        previewRevision++;
+        $("shareImage").hidden = typeof navigator.share !== "function";
+        const canvas = $("poster");
+        [canvas.width, canvas.height] = $("format").value.split(",").map(Number);
+        draw(canvas);
+        const details = $("showFacts").checked;
+        canvas.setAttribute("aria-label", details ? $("headline").textContent + " " + $("reaction").textContent : "Threadprint mixtape cover, year only");
+        $("shareHint").textContent = details
+          ? "Check the image for dates, words, models or counts before sharing."
+          : "Cover only. No activity, words or model names.";
+        $("posterNotice").textContent = "";
+      }
+      $("showFacts").onchange = previewImage;
+      $("inspect").onclick = () => {
+        if (!canvasContext($("poster"))) return imageUnavailable();
+        $("showFacts").checked = false;
+        previewImage();
+        $("preview").showModal();
+        spinPreview($("preview"), () => draw($("poster")));
+      };
+      $("dismiss").onclick = () => $("preview").close();
+      $("downloadPreview").onclick = () => output(false);
+      // Match Save PNG's encoding and keep the tap's activation for native APIs.
+      function posterFile() {
+        const encoded = $("poster").toDataURL("image/png").split(",")[1];
+        const bytes = Uint8Array.from(atob(encoded), (ch) => ch.charCodeAt(0));
+        return new File([bytes], "threadprint.png", { type: "image/png", lastModified: 0 });
+      }
+      $("shareImage").onclick = async () => {
+        const revision = previewRevision;
+        const button = $("shareImage");
+        button.disabled = true;
+        $("posterNotice").textContent = "";
+        try {
+          cancelAnimationFrame(spinFrame);
+          const payload = { files: [posterFile()] };
+          if (navigator.canShare && !navigator.canShare(payload)) throw Error();
+          await navigator.share(payload);
+        } catch (error) {
+          if (revision !== previewRevision || !$("preview").open) return;
+          $("posterNotice").textContent = error?.name === "AbortError"
+            ? "Share canceled."
+            : "Sharing unavailable. Use Save PNG instead.";
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+      const example = {
+        schema: "threadprint/1",
+        year: 2026,
+        legacy: false,
+        counts: {
+          created: 415,
+          started: 165,
+          settled: 379,
+          agents: 236,
+          family: 64,
+          runs: 2100,
+          prompts: 951,
+          projects: 14,
+          streak: 12,
+          comeback: 19,
+          peak: 11,
+          completed: 2014,
+          interrupted: 65,
+          failed: 21,
+          input: 198070421,
+          output: 5182000,
+          covered: 1852,
+          turns: 2010,
+          switches: 58,
+          mobile: 101,
+          commands: 14601,
+          edits: 1704,
+          searches: 541,
+          compactions: 18,
+          runSeconds: 704820,
+          burst: 18,
+          short: 136,
+          longest: 742,
+          minute: 3,
+          ten: 8,
+          scope: 52,
+          relays: 6,
+          dualThreads: 18,
+          mixedDays: 23,
+          night: 16,
+          recoveries: 12,
+          oneOff: 24,
+          depth: 3,
+          rabbit: 81,
+          gap: 11,
+          marathon: 72,
+          home: 414,
+          promptProjects: 12,
+          projectPrompts: 951,
+          promptThreads: 142,
+          please: 65,
+          thanks: 26,
+          just: 103,
+          corrections: 42,
+          breakup: 31,
+          longRun: 6408,
+          cached: 154024650,
+          personalRuns: 858,
+          delegatedRuns: 869,
+          worktrees: 47,
+          pinned: 5,
+          archived: 22,
+          forks: 4,
+        },
+        models: [
+          ["claude-opus", 971],
+          ["gpt-5", 756],
+          ["gemini-pro", 373],
+        ],
+        months: [
+          [1, "gpt-5"],
+          [2, "gemini-pro"],
+          [3, "gpt-5"],
+        ],
+        days: {},
+        hours: Array.from({ length: 24 }, (_, i) => (i === 22 ? 123 : 36)),
+        words: [
+          ["just", 103],
+          ["fix", 87],
+          ["please", 65],
+          ["again", 42],
+          ["actually", 31],
+        ],
+        phrases: [["one more", 26]],
+        personal: [
+          ["claude-opus", 643],
+          ["gpt-5", 215],
+        ],
+        delegated: [
+          ["gpt-5", 541],
+          ["claude-opus", 328],
+        ],
+      };
+      for (let i = 0; i < 90; i++)
+        if (i % 13 !== 12)
+          example.days[new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10)] = i === 15 ? 38 : 11;
+      function valid(d) {
+        const num = (n) => Number.isSafeInteger(n) && n >= 0,
+          label = (s) => typeof s === "string" && /^[a-zA-Z0-9. -]{1,42}$/.test(s),
+          array = (a, n) => Array.isArray(a) && a.length <= n;
+        const dict = (x) => x && typeof x === "object" && !Array.isArray(x);
+        // The exporter bins legacy runs, but only human prompts in newer histories.
+        // A created thread or agent-only year can legitimately have no activity bins.
+        const activity = (d?.legacy ? d?.counts?.runs : d?.counts?.prompts) ?? 0;
+        const total = values => values.reduce((sum, value) => sum + value, 0);
+        return (
+          d?.schema === "threadprint/1" &&
+          num(d.year) &&
+          d.year >= 2020 &&
+          d.year < 2100 &&
+          typeof d.legacy === "boolean" &&
+          dict(d.counts) &&
+          Object.values(d.counts).every(num) &&
+          (d.counts.runs > 0 || d.counts.created > 0 || (!d.legacy && d.counts.prompts > 0)) &&
+          dict(d.days) &&
+          Object.keys(d.days).length <= 366 &&
+          Object.entries(d.days).every(
+            ([k, v]) =>
+              /^\d{4}-\d\d-\d\d$/.test(k) &&
+              k.startsWith(String(d.year)) &&
+              new Date(k).toISOString().startsWith(k) &&
+              num(v) && v > 0,
+          ) &&
+          total(Object.values(d.days)) === activity &&
+          array(d.hours, 24) &&
+          d.hours.length === 24 &&
+          d.hours.every(num) &&
+          total(d.hours) === activity &&
+          [d.models, d.words, d.phrases, d.personal ?? [], d.delegated ?? []].every(
+            (a) => array(a, 24) && a.every((x) => array(x, 2) && label(x[0]) && num(x[1])),
+          ) &&
+          array(d.months, 12) &&
+          d.months.every((x) => array(x, 2) && num(x[0]) && x[0] >= 1 && x[0] <= 12 && label(x[1]))
+        );
+      }
+      function stories(d) {
+        const c = new Proxy(d.counts, { get: (o, k) => o[k] ?? 0 }),
+          cards = [],
+          add = (tag, title, big, caption, detail, rows = [], graph = "") =>
+            cards.push({ tag, title, big, caption, detail, rows, graph });
+        const days = Object.keys(d.days).sort(),
+          busy = days.reduce((a, b) => (d.days[a] >= d.days[b] ? a : b), days[0]),
+          hour = d.hours.indexOf(Math.max(...d.hours)),
+          unit = d.legacy ? "runs" : "prompts";
+        const top = d.models[0],
+          ranking = (a) => a.slice(0, 5).map(([s, n]) => [s, fmt(n)]),
+          span = days.length ? `${days[0]} → ${days.at(-1)}` : `${d.year}`;
+        const note = `${span} · One database, excluding deleted threads. ${d.legacy ? "Legacy history: activity uses runs, not human prompts." : "Activity uses messages marked as yours. Run totals include agent work."}`;
+        add(
+          "Opening credits",
+          "You kept busy.",
+          fmt(c.runs),
+          "runs across " + fmt(c.projects) + " projects",
+          note,
+          [
+            ["Active days", fmt(days.length)],
+            ["Threads created", fmt(c.created)],
+            ...(d.legacy ? [] : [["Your prompts", fmt(c.prompts)]]),
+          ],
+        );
+        if (c.created)
+          add(
+            "Thread count",
+            "Loose ends?",
+            fmt(c.settled),
+            `of ${fmt(c.created)} threads settled`,
+            "Current state of threads created in the period, including auto-settlement and subagents. Archived and pinned can overlap.",
+            [
+              ...(d.legacy
+                ? []
+                : [
+                    ["Started by you", fmt(c.started)],
+                    ["Subagent threads", fmt(c.agents)],
+                  ]),
+              ["Not settled", fmt(c.created - c.settled)],
+              ["Archived / pinned", `${c.archived} / ${c.pinned}`],
+              ["With a worktree", fmt(c.worktrees)],
+            ],
+          );
+        if (top)
+          add(
+            "Model chart",
+            "Your main character.",
+            top[0],
+            `${fmt(top[1])} runs with your #1`,
+            "Ranked by selected model per run, including agents. Unrecognized names are grouped together. " +
+              fmt(c.switches) +
+              ` model change${c.switches === 1 ? "" : "s"} between your consecutive attributed runs within a thread.`,
+            ranking(d.models),
+          );
+        if (d.personal?.length && d.delegated?.length) {
+          const [mine, mineN] = d.personal[0],
+            [theirs, theirN] = d.delegated[0];
+          add(
+            "You vs. your agents",
+            mine === theirs ? "The team agrees." : "Different taste in models.",
+            mine,
+            "your most requested model",
+            "Your runs are linked to messages marked as yours outside subagent threads. Agent picks are models selected on subagent runs. Unattributed runs count only toward the overall chart.",
+            [
+              ["Your #1", mine],
+              ["Your runs with it", fmt(mineN)],
+              ["Subagent #1", theirs],
+              ["Their runs with it", fmt(theirN)],
+            ],
+          );
+        }
+        if (c.commands || c.edits || c.searches)
+          add(
+            "Behind the scenes",
+            "While you were typing…",
+            fmt(c.commands),
+            "shell command records",
+            "Recorded tool items linked to this year’s runs. Includes attempts, not necessarily successful operations. File changes do not equal distinct files.",
+            [
+              ["File changes", fmt(c.edits)],
+              ["Web searches", fmt(c.searches)],
+              ["Compactions", fmt(c.compactions)],
+              ["Run hours", (c.runSeconds / 3600).toFixed(1)],
+            ],
+          );
+        if (c.burst >= 3)
+          add(
+            "Rapid fire",
+            c.burst >= 12 ? "Did you even blink?" : "In the zone.",
+            fmt(c.burst),
+            "prompts in a single hour",
+            "Your busiest rolling 60 minutes, even across midnight. Counts only prompts marked as yours. Run time sums finished intervals, including overlaps.",
+            [
+              ["Your prompts", fmt(c.prompts)],
+              ["Run hours", (c.runSeconds / 3600).toFixed(1)],
+            ],
+          );
+        if (c.longest && c.short)
+          add(
+            "Prompt range",
+            "From a nod to a novel.",
+            fmt(c.short),
+            "prompts of three words or less",
+            "Approximate word counts after filtering links and code in your own messages. Pasted prose can count. No text excerpts exported.",
+            [
+              ["Longest prompt", fmt(c.longest) + " words"],
+              ["Short prompts", fmt(c.short)],
+            ],
+          );
+        if (d.months.length > 1)
+          add(
+            "The eras",
+            "Your model eras.",
+            fmt(c.switches),
+            "model changes in your own runs",
+            "One recorded leader per month by model requests, including agents. Tied models may be omitted. Showing the latest five months with recorded leaders.",
+            d.months
+              .slice(-5)
+              .map(([m, name]) => [new Date(2000, m - 1, 1).toLocaleString("en", { month: "long" }), name]),
+          );
+        if (c.covered)
+          add(
+            "Token ledger",
+            "That’s a lot of context.",
+            fmt(c.input + c.output),
+            "reported tokens",
+            `Complete main-agent usage only: ${fmt(c.covered)} of ${fmt(c.turns)} recorded root turns. Input includes cached tokens. Not a bill.`,
+            [
+              ["Input", fmt(c.input)],
+              ["Output", fmt(c.output)],
+              ["Complete turns", `${fmt(c.covered)} / ${fmt(c.turns)}`],
+            ],
+          );
+        if (days.length) {
+          add(
+            "Activity",
+            "You showed up.",
+            fmt(days.length),
+            `active days · ${c.streak} day best streak`,
+            note + " Each column is a week. Brighter cells mean more activity.",
+            "",
+            "calendar",
+          );
+          add(
+            "Peak day",
+            "What happened here?",
+            fmt(d.days[busy]),
+            `${unit} on ${busy}`,
+            "Busiest recorded day in the exporter time zone. Only the activity counts leave the database.",
+          );
+          add(
+            "Body clock",
+            hour < 5 ? "Sleep is optional." : hour >= 21 ? "After hours." : "Your power hour.",
+            pad(hour) + ":00",
+            `${fmt(d.hours[hour])} ${unit} in this hour`,
+            "Peak hour across all recorded days, in the exporter time zone. Bars run from midnight to 11 pm.",
+            "",
+            "hours",
+          );
+        }
+        if (d.words.length)
+          add(
+            "Your vocabulary",
+            "You have a type.",
+            `“${d.words[0][0]}”`,
+            `${fmt(d.words[0][1])} appearances`,
+            "Repeated words from a fixed English list in your own prompts. Pasted prose may count. This card includes your words.",
+            ranking(d.words),
+          );
+        if (d.phrases.length)
+          add(
+            "On repeat",
+            "Your catchphrase.",
+            `“${d.phrases[0][0]}”`,
+            `${fmt(d.phrases[0][1])} times and counting`,
+            "Repeated pairs from a fixed list of phrases in your prompts. This card includes your phrases.",
+            ranking(d.phrases),
+          );
+        if (c.comeback > 1)
+          add(
+            "The comeback",
+            c.comeback >= 10 ? "At this point, you live here." : "Still thinking about it?",
+            fmt(c.comeback),
+            `of ${days.length} active days in one thread`,
+            "Distinct active days in your most revisited thread, not consecutive days. No thread titles exported.",
+          );
+        if (c.agents)
+          add(
+            "Family tree",
+            c.family >= 50 ? "One thread started a whole company." : "Meet the team.",
+            fmt(c.agents),
+            "subagent threads",
+            "Direct children by recorded parent. Counts include threads even when they never started a run.",
+            [
+              ["Largest direct family", fmt(c.family)],
+              ["Forks", fmt(c.forks)],
+            ],
+          );
+        if (c.peak > 1)
+          add(
+            "Multitasking",
+            c.peak >= 10 ? "Your CPU would like a word." : "One thing at a time?",
+            fmt(c.peak),
+            "runs going at once",
+            "Maximum overlap among runs requested this year with both start and end timestamps. Includes background agents.",
+          );
+        if (c.runs)
+          add(
+            "Reality check",
+            "The plot twists.",
+            fmt(c.interrupted),
+            "interrupted runs",
+            "Run status is not a code-quality score. In-progress runs are excluded from this breakdown.",
+            [
+              ["Completed", fmt(c.completed)],
+              ["Failed", fmt(c.failed)],
+              ["Cancelled", fmt(c.cancelled)],
+            ],
+          );
+        if (c.mobile)
+          add(
+            "Pocket edition",
+            c.mobile > c.prompts / 2 ? "Your phone was your IDE." : "Away from the desk.",
+            fmt(c.mobile),
+            `of ${fmt(c.prompts)} prompts sent from mobile`,
+            "Messages attributed to you with mobile as the recorded source.",
+          );
+        const tone = Number($("voice").value);
+        const say = (friendly, unhinged, brutal) => [friendly, unhinged, brutal][tone];
+        const percent = (n, total) => Math.round((100 * n) / Math.max(1, total)) + "%";
+        const [first, second] = d.personal || [];
+        const weekend = days.reduce(
+          (sum, date) => sum + ([0, 6].includes(new Date(date).getUTCDay()) ? d.days[date] : 0),
+          0,
+        );
+        const totalDays = Object.values(d.days).reduce((a, b) => a + b, 0);
+        const agentLine =
+          c.agents >= 1000
+            ? say(
+                "A remarkable team effort.",
+                "You founded an enterprise.",
+                "Where’s the payroll department?",
+              )
+            : c.agents >= 501
+              ? say("A whole community of helpers.", "Time to hire HR.", "HR just filed for overtime.")
+              : c.agents >= 101
+                ? say(
+                    "You know how to delegate.",
+                    "Welcome to middle management.",
+                    "How many meetings did that take?",
+                  )
+                : c.agents >= 11
+                  ? say("You built a team.", "The squad has arrived.", "You’ve become the meeting.")
+                  : c.agents
+                    ? say(
+                        "A little help goes a long way.",
+                        "You called for backup.",
+                        "Already outsourcing?",
+                      )
+                    : say("You took the solo route.", "A lone wolf. Respect.", "Delegation left on read.");
+        const lines = {
+          "Opening credits":
+            c.runs >= 1000
+              ? say(
+                  "A thousand runs and counting.",
+                  "Wow. That’s a lot of runs.",
+                  "You kept the servers employed.",
+                )
+              : say("Here’s what you built up.", "Roll the tape.", "Let’s see the receipts."),
+          "Thread count":
+            c.settled === c.created
+              ? say(
+                  "A clean slate.",
+                  "Inbox zero, somehow.",
+                  "Who are you and what did you do with the backlog?",
+                )
+              : say(
+                  "Here’s where things stand.",
+                  "Loose ends included.",
+                  `${fmt(c.created - c.settled)} threads still staring at you.`,
+                ),
+          "Model chart": say("Your most selected model.", "Top billing goes to…", "The favorite child."),
+          "You vs. your agents":
+            first?.[0] === d.delegated?.[0]?.[0]
+              ? say(
+                  "You picked the same favorite.",
+                  "The committee agrees.",
+                  "Unanimous taste. Suspicious.",
+                )
+              : say(
+                  "Two different favorites.",
+                  "Your agents have other ideas.",
+                  "Even your agents disagree with you.",
+                ),
+          "Behind the scenes": say(
+            "Your tools at work.",
+            "Meanwhile, in the terminal…",
+            "The shell had a harder year than you.",
+          ),
+          "Rapid fire":
+            c.burst >= 20
+              ? say(
+                  "Quite the burst of ideas.",
+                  "Were you letting them finish?",
+                  "Give the Enter key a break.",
+                )
+              : say("In the zone.", "An hour with a mission.", "Patience sold separately."),
+          "Prompt range": say(
+            "Sometimes a few words will do.",
+            "From a nod to a novel.",
+            "Pick a word count. Any word count.",
+          ),
+          "The eras": say("How your lineup evolved.", "Your model eras.", "Commitment issues, visualized."),
+          "Token ledger":
+            c.input + c.output >= 1e9
+              ? say("Into the billions.", "A billion. With a B.", "Leave some context for the rest of us.")
+              : say("Your recorded usage.", "A little light reading.", "The tokenizer kept receipts."),
+          Activity: say("Your year, day by day.", "Every dot tells on you.", "Calendar evidence."),
+          "Peak day": say("Your busiest day.", "What happened here?", "Was there a deadline or a dare?"),
+          "Body clock":
+            hour < 5
+              ? say("Your early hours.", "The moon shift.", "The sun missed this meeting.")
+              : say("Your most active hour.", "Your power hour.", "Your calendar’s prime suspect."),
+          "Your vocabulary": say("A familiar word.", "You have a type.", "Your keyboard knows this one."),
+          "On repeat": say("Your signature phrase.", "Say it with me…", "Your autocomplete could do this."),
+          "The comeback":
+            c.comeback >= 10
+              ? say("Your home base.", "At this point, you live here.", "This thread should charge rent.")
+              : say("You came back.", "Back for another round.", "Another sequel?"),
+          "Family tree": agentLine,
+          Multitasking: say("Everything in motion.", "One thing at a time?", "Your CPU would like a word."),
+          "Reality check": c.interrupted
+            ? say("A change of direction.", "Plot twists included.", "Your finger found the stop button.")
+            : say(
+                "No interruptions recorded.",
+                "Uninterrupted programming.",
+                "The stop button is gathering dust.",
+              ),
+          "Pocket edition":
+            c.mobile > c.prompts / 2
+              ? say("Mobile took the lead.", "Your phone was your IDE.", "Why did you buy a laptop?")
+              : say("Away from the desk.", "Pocket-sized development.", "Even the phone got homework."),
+        };
+        const weights = {
+          "Opening credits": 1000,
+          "Thread count": 999,
+          "Model chart": 998,
+          Activity: 95,
+          "Rapid fire": c.burst >= 15 ? 92 : 42,
+          "Body clock": 48,
+          "Peak day": 60,
+          "Your vocabulary": 82,
+          "On repeat": 94,
+          "The comeback": c.comeback >= days.length * 0.75 ? 98 : 55,
+          "Family tree": c.agents >= 20 ? 96 : 54,
+          "Behind the scenes": 63,
+          "Token ledger": 91,
+          "You vs. your agents": 89,
+          "The eras": 49,
+          "Prompt range": c.longest >= 300 ? 94 : 63,
+          "Pocket edition": c.mobile > c.prompts / 2 ? 87 : 47,
+          Multitasking: c.peak >= 10 ? 90 : 45,
+        };
+        // Reactions depend on the user's own distribution, never a fictional global rank.
+        if (c.runs < 10)
+          lines["Opening credits"] = say(
+            "Every story starts somewhere.",
+            "The pilot episode.",
+            "Still on the free sample.",
+          );
+        if (c.created >= 10 && c.settled / c.created < 0.25)
+          lines["Thread count"] = say(
+            "Plenty left to explore.",
+            "A thriving open-door policy.",
+            "A backlog with its own postcode.",
+          );
+        if (top && top[1] > 0.85 * c.runs && c.runs > 20 && top[0] !== "Custom model")
+          lines["Model chart"] = say(
+            "One model took the lead.",
+            "Basically exclusive.",
+            "Was the dropdown broken?",
+          );
+        if (c.commands >= 10000)
+          lines["Behind the scenes"] = say(
+            "Five figures in the shell.",
+            "That’s a lot of Enter keys.",
+            "The terminal wants a vacation.",
+          );
+        if (c.short && c.longest >= 1000)
+          lines["Prompt range"] = say(
+            "From shorthand to long-form.",
+            "A thumbs-up or a thesis.",
+            "Your prompts need an editor.",
+          );
+        if (c.switches === 0)
+          lines["The eras"] = say(
+            "Your monthly leaders.",
+            "A year in first places.",
+            "The monthly roll call.",
+          );
+        if (c.streak > 6 && days.length === c.streak)
+          lines["Activity"] = say(
+            "No gaps in your active stretch.",
+            "One continuous streak.",
+            "Did weekends get cancelled?",
+          );
+        if (days.length >= 5 && d.days[busy] > totalDays / 3)
+          lines["Peak day"] = say(
+            "Over a third in one day.",
+            "A whole season in a day.",
+            "Who moved the deadline?",
+          );
+        if (hour >= 21)
+          lines["Body clock"] = say(
+            "You found an evening rhythm.",
+            "After-hours special.",
+            "Bedtime lost the vote.",
+          );
+        if (d.words[0]?.[1] >= 100)
+          lines["Your vocabulary"] = say(
+            "A hundred appearances and counting.",
+            "Certified catchword.",
+            "Buy this word a shortcut.",
+          );
+        if (d.phrases[0]?.[0] === "one more")
+          lines["On repeat"] = say(
+            "There’s always another idea.",
+            "Famous last words.",
+            "So it was never just one.",
+          );
+        if (c.comeback === days.length && days.length > 4)
+          lines["The comeback"] = say(
+            "On every single active day.",
+            "You never missed a visit.",
+            "Just move in already.",
+          );
+        if (c.peak >= 20)
+          lines["Multitasking"] = say(
+            "Twenty at once and then some.",
+            "An entire traffic jam.",
+            "Your CPU has unionized.",
+          );
+        if (c.interrupted >= 30)
+          lines["Reality check"] = say(
+            "Plenty of course changes.",
+            "Cut! Let’s go again.",
+            "The stop button needs a break.",
+          );
+        if (c.mobile >= 20 && c.mobile === c.prompts)
+          lines["Pocket edition"] = say(
+            "All your prompts were mobile.",
+            "Zero desk required.",
+            "A laptop would just slow you down.",
+          );
+        if (d.legacy) {
+          lines["The comeback"] = say(
+            "A recurring thread.",
+            "Back on the schedule.",
+            "The sequel has sequels.",
+          );
+          lines["Body clock"] = say(
+            "Peak recorded activity.",
+            "Your busiest run hour.",
+            "The machine kept receipts.",
+          );
+        }
+        for (const card of cards) {
+          card.title = lines[card.tag] || card.title;
+          card.score = weights[card.tag] || 35;
+          if (card.tag === "Prompt range") card.caption = `prompts ≤3 words. Longest: ${fmt(c.longest)}.`;
+          if (card.tag === "You vs. your agents") card.caption = `Their pick: ${d.delegated[0][0]}`;
+          if (card.tag === "Family tree" && c.family >= 10) {
+            card.big = fmt(c.family);
+            card.caption = "direct subagents from one thread";
+            card.rows[0] = ["Total subagent threads", fmt(c.agents)];
+          }
+          if (card.tag === "Rapid fire")
+            card.rows = [
+              ["Most in one minute", fmt(c.minute)],
+              ["Most in ten minutes", fmt(c.ten)],
+              ["Hourly rate", `1 per ${Math.max(1, Math.round(3600 / c.burst))}s`],
+            ].filter((row, i) => i === 2 || row[1] !== "0");
+        }
+        // Each candidate supplies a factual caption, an eligibility rule and three local reactions.
+        function extra(ok, score, tag, value, caption, detail, copy, rows = []) {
+          if (!ok) return;
+          add(tag, copy, typeof value === "number" ? fmt(value) : value, caption, detail, rows);
+          cards.at(-1).score = score;
+        }
+        function deluxeExtra(score, tag, [prefix, value, suffix], detail, reaction, rows) {
+          extra(true, score, tag, value, "", detail, reaction, rows);
+          const card = cards.at(-1);
+          card.deluxeFact = [prefix, card.big, suffix];
+          return card;
+        }
+        const deluxeRecordedLeaders = new Set(d.months.map(([, name]) => name));
+        const deluxeModelMonths = new Set(d.months.map(([month]) => month)).size;
+        const deluxeHidden = d.models
+          .filter(([name, runs]) => runs > 0 && name !== "Custom model" && !deluxeRecordedLeaders.has(name))
+          .sort((a, b) => b[1] - a[1])[0];
+        if (!d.legacy && deluxeModelMonths >= 2 && deluxeHidden) {
+          const [name, runs] = deluxeHidden;
+          deluxeExtra(
+            115,
+            "Hidden favorite",
+            [
+              "",
+              name,
+              (runs > (d.models[1]?.[1] ?? 0) && name === d.models[0][0]
+                ? ` ranked first overall with ${fmt(runs)} runs`
+                : ` had ${fmt(runs)} ${runs === 1 ? "run" : "runs"}`) +
+                " but never appeared on the monthly winners list.",
+            ],
+            "Most-requested named model on the overall chart that isn’t listed as a monthly winner. Run requests include agent work. The export keeps one winner per month, so this model could have tied for first.",
+            say(
+              "An overlooked entry in your lineup.",
+              "The sleeper single made the mixtape.",
+              "No top billing on the monthly list.",
+            ),
+            [
+              ["Run requests", fmt(runs)],
+              ["Months with a recorded winner", fmt(deluxeModelMonths)],
+            ],
+          );
+        }
+        const gap = second ? first[1] - second[1] : Infinity;
+        extra(
+          second &&
+            gap >= 0 &&
+            gap <= first[1] * 0.1 &&
+            first[1] >= 10 &&
+            !d.personal.slice(0, 2).some(([name]) => name === "Custom model"),
+          99,
+          "Photo finish",
+          gap,
+          gap === 0 ? "runs apart. A tie for first." : "runs between your top two models",
+          "Personal runs only. Agent work is excluded.",
+          gap === 0
+            ? say("A shared first place.", "We need a tiebreaker.", "You had one job. Pick a favorite.")
+            : say("A close race.", "Almost a different Wrapped.", "That was barely a decision."),
+          ranking((d.personal || []).slice(0, 2)),
+        );
+        extra(
+          c.breakup >= 14,
+          77,
+          "The breakup",
+          c.breakup,
+          "days apart from a former regular",
+          "Largest gap between a model’s final personal use and your latest modeled personal run. Minimum 10 uses on three days.",
+          say(
+            "You made room for something new.",
+            "You two stopped talking.",
+            "Ghosted after ten dates. At least.",
+          ),
+        );
+        extra(
+          c.switches >= 3,
+          57,
+          "Changing lanes",
+          c.switches,
+          "model changes in your own threads",
+          "Adjacent modeled personal runs within the same thread. Custom aliases may share a display name.",
+          say("Exploring your options.", "A taste for variety.", "Is the perfect model in the room?"),
+        );
+        extra(
+          c.minute >= 3,
+          66,
+          "Sixty seconds",
+          c.minute,
+          "prompts in a rolling minute",
+          "Most prompts marked as yours within any 60 seconds.",
+          say("A spark of ideas.", "Speed round!", "Even autocorrect gave up."),
+        );
+        extra(
+          c.ten >= 6,
+          61,
+          "Ten minute sprint",
+          c.ten,
+          "prompts in ten minutes",
+          "Highest count inside any rolling ten minutes.",
+          say("A productive little window.", "Blink and miss a brief.", "The send button needs a union."),
+        );
+        extra(
+          c.streak >= 3,
+          70,
+          "On a roll",
+          c.streak,
+          "active days in a row",
+          note,
+          say("You found a rhythm.", "The streak had a streak.", "The calendar never stood a chance."),
+        );
+        if (totalDays >= 15) {
+          let deluxeWeekendDays = 0,
+            deluxeWeekdays = 0;
+          for (const day of days) {
+            if (!d.days[day]) continue;
+            // UTC reads the weekday of the exporter’s already-local calendar date.
+            const weekday = new Date(day).getUTCDay();
+            if (weekday === 0 || weekday === 6) deluxeWeekendDays++;
+            else deluxeWeekdays++;
+          }
+          if (deluxeWeekendDays && deluxeWeekdays) {
+            const weekdayTotal = totalDays - weekend;
+            const weekendRate = weekend / deluxeWeekendDays;
+            const weekdayRate = weekdayTotal / deluxeWeekdays;
+            const rateText = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+            const moreOnWeekend = weekendRate > weekdayRate;
+            const tied = weekendRate === weekdayRate;
+            const activeDaysLabel = (n) => `${fmt(n)} active ${n === 1 ? "day" : "days"}`;
+            deluxeExtra(
+              111,
+              "Weekend shift",
+              tied
+                ? [
+                    "",
+                    rateText.format(weekendRate),
+                    ` ${unit} per active day on both weekends and weekdays.`,
+                  ]
+                : [
+                    "You averaged ",
+                    rateText.format(weekendRate),
+                    ` ${unit} per active weekend day, versus ${rateText.format(weekdayRate)} per active weekday.`,
+                  ],
+              "Each average divides activity by the number of days with at least one recorded event in that group. Saturday and Sunday are weekends in the exporter’s time zone. Averages may be rounded.",
+              tied
+                ? say(
+                    "The same pace either way.",
+                    "Same tempo, different track.",
+                    "Even your weekends work weekdays.",
+                  )
+                : moreOnWeekend
+                  ? say(
+                      "You picked up the pace on weekends.",
+                      "Weekend sessions went into overdrive.",
+                      "The weekend got the heavier shift.",
+                    )
+                  : say(
+                      "You picked up the pace on weekdays.",
+                      "Weekdays took the main stage.",
+                      "At least your weekends got the lighter shift.",
+                    ),
+              [
+                ["Weekend average", rateText.format(weekendRate)],
+                ["Weekday average", rateText.format(weekdayRate)],
+                ["Weekend activity", `${fmt(weekend)} ${unit} / ${activeDaysLabel(deluxeWeekendDays)}`],
+                ["Weekday activity", `${fmt(weekdayTotal)} ${unit} / ${activeDaysLabel(deluxeWeekdays)}`],
+              ],
+            );
+          } else if (weekend > 0) {
+            deluxeExtra(
+              90,
+              "Weekend shift",
+              ["", percent(weekend, totalDays), ` of recorded ${unit} fell on weekends.`],
+              `${fmt(weekend)} of ${fmt(totalDays)} recorded ${unit}, Saturday and Sunday. No active weekdays were recorded, so there is no weekday average to compare.`,
+              say(
+                "Your activity fell on weekends.",
+                "A weekend-only edition.",
+                "The weekend got the whole shift.",
+              ),
+              [],
+            );
+          }
+        }
+        extra(
+          c.night >= 4,
+          69,
+          "Midnight club",
+          c.night,
+          "prompts between midnight and 5 AM",
+          "Your busiest 00:00–04:59 local date in the exporter time zone. This may be server time.",
+          say("A quiet-hours highlight.", "The moon was online too.", "The sunrise got a head start."),
+        );
+        extra(
+          c.home && c.promptProjects >= 2,
+          73,
+          "Home base",
+          percent(c.home, c.projectPrompts),
+          "of your prompts went to one project",
+          `Largest share among ${fmt(c.promptProjects)} projects with known attribution. No project names.`,
+          say("A place you kept returning to.", "A favorite emerges.", "The other projects noticed."),
+        );
+        extra(
+          c.marathon >= 6,
+          74,
+          "Marathon",
+          c.marathon,
+          "personal prompts in one thread",
+          "Most user-authored messages in a single retained thread.",
+          say("An ongoing conversation.", "That’s a long chat.", "This could have been a book."),
+        );
+        extra(
+          c.scope >= 5,
+          c.scope >= 20 ? 100 : 78,
+          "Scope creep",
+          c.scope,
+          "follow-ups after ≤10 opening words",
+          "Largest number of later prompts in a thread you started that year. First recorded prompt uses 1–10 words after filtering links and code. Not a measure of actual project scope.",
+          say(
+            "A little idea grew.",
+            "So much for a quick question.",
+            "Quick question, three seasons later.",
+          ),
+        );
+        extra(
+          c.oneOff,
+          43,
+          "One and done",
+          c.oneOff,
+          "threads with just one prompt from you",
+          "Threads started by you this year with only one recorded personal prompt in the window. Outcome unknown.",
+          say("Short and sweet.", "One-hit wonders.", "Left on read, possibly forever."),
+        );
+        extra(
+          c.gap >= 5,
+          52,
+          "Dust it off",
+          c.gap,
+          "calendar days between two prompts",
+          "Longest interval on one thread between adjacent personal prompts within this year.",
+          say("Welcome back.", "Look who’s back.", "You remembered the password."),
+        );
+        extra(
+          c.relays,
+          83,
+          "The handoff",
+          c.relays,
+          "web ↔ mobile hops within five minutes",
+          "Adjacent prompts from different sources in the same thread. Tied timestamps excluded. Sources are not device IDs.",
+          say(
+            "A seamless change of scene.",
+            "You took the chat with you.",
+            "Can’t even walk away properly.",
+          ),
+        );
+        extra(
+          c.mixedDays,
+          62,
+          "Double duty",
+          c.mixedDays,
+          `of ${days.length} days on both web and mobile`,
+          note,
+          say("Two ways to stay in touch.", "Why choose a screen?", "One screen wasn’t enough."),
+        );
+        extra(
+          c.dualThreads,
+          50,
+          "Two screens",
+          c.dualThreads,
+          "threads with web and mobile prompts",
+          "Distinct threads with both recorded source types.",
+          say(
+            "Picking up where you left off.",
+            "Taking the show on tour.",
+            "The threads followed you home.",
+          ),
+        );
+        extra(
+          c.just >= 3,
+          97,
+          "Just one thing",
+          c.just,
+          "appearances of “just”",
+          "Exact word occurrences in your prompts, not a count of change requests.",
+          say(
+            "Little word, big plans.",
+            "All small changes, surely.",
+            "“Just” is doing a lot of work here.",
+          ),
+        );
+        extra(
+          c.corrections >= 3,
+          76,
+          "Course corrections",
+          c.corrections,
+          "uses of “no”, “actually”, “wait” or “instead”",
+          "Word occurrences, not inferred mistakes. Pasted text may count.",
+          say(
+            "Room for a second thought.",
+            "Wait. Actually. Never mind.",
+            "Your first draft has trust issues.",
+          ),
+        );
+        extra(
+          c.please + c.thanks > 0,
+          58,
+          "Manners check",
+          c.please + c.thanks,
+          "polite words spotted",
+          "Counts “please”, “thank” and “thanks” in your prompts, regardless of context.",
+          say("A little kindness.", "The machines will remember.", "Building your robot alibi."),
+          [
+            ["Please", fmt(c.please)],
+            ["Thank / thanks", fmt(c.thanks)],
+          ],
+        );
+        extra(
+          !d.legacy && c.created && !c.agents,
+          67,
+          "Solo act",
+          0,
+          "subagent threads created",
+          note,
+          agentLine,
+        );
+        extra(
+          c.depth >= 2,
+          73,
+          "Delegation pyramid",
+          c.depth,
+          "levels of subagents",
+          "Longest valid parent chain from a subagent created this year. The root is level zero.",
+          say("Layers of teamwork.", "Your agents have agents.", "Management all the way down."),
+        );
+        extra(
+          c.rabbit >= 3,
+          81,
+          "Rabbit hole",
+          c.rabbit,
+          "descendant runs under one thread",
+          "Largest total of runs on recorded child threads and their descendants. Excludes the parent’s own runs.",
+          say("One idea branched out.", "Down the rabbit hole.", "This is an org chart now."),
+        );
+        extra(
+          c.recoveries,
+          68,
+          "Recovery arc",
+          c.recoveries,
+          "failures followed by a completed run",
+          "After a failure ends, the next requested run in that thread completed. Not necessarily a retry or a fix.",
+          say("You kept going.", "Back in the game.", "The error message lost this round."),
+        );
+        extra(
+          c.worktrees >= 3,
+          41,
+          "Branch office",
+          c.worktrees,
+          "threads with a worktree path",
+          "Current metadata for threads created in the period. Not distinct worktrees.",
+          say("Space to experiment.", "A forest of possibilities.", "Somebody call a gardener."),
+        );
+        extra(
+          c.longRun >= 3600,
+          55,
+          "Long haul",
+          (c.longRun / 3600).toFixed(1) + "h",
+          "longest recorded run",
+          "Elapsed start to finish, including any waiting time.",
+          say("A long stretch.", "Feature-length coding.", "Did you check on it?"),
+        );
+        extra(
+          c.runSeconds >= 3600,
+          48,
+          "Agent time",
+          fmt(Math.floor(c.runSeconds / 3600)) + "h",
+          "combined run time",
+          "Sum of finished intervals. Parallel work overlaps. Not personal time or hours saved.",
+          say("Time on the clock.", "Your agents clocked in.", "Hope that’s not billable."),
+        );
+        extra(
+          c.cached > 0 && c.input >= c.cached,
+          51,
+          "Cache hit",
+          percent(c.cached, c.input),
+          "of reported input tokens cached",
+          "Complete main-agent turns only. Not equivalent to cost savings.",
+          say("A little reuse.", "Déjà vu, quantified.", "Even your tokens are repeats."),
+        );
+        extra(
+          c.forks > 0,
+          39,
+          "Fork in the road",
+          c.forks,
+          "forked threads created",
+          note,
+          say("A different direction.", "Alternate timelines.", "One reality was too easy."),
+        );
+        const deluxeCallbacks = [];
+        if (!d.legacy && c.just >= 3 && c.scope >= 5) {
+          const payoff = deluxeExtra(
+            109,
+            "The sequel to ‘just’",
+            [
+              "You used “just” ",
+              fmt(c.just) + " times",
+              ` across your prompts. One short opener got ${fmt(c.scope)} follow-ups.`,
+            ],
+            "The word count is across all your prompts. The follow-up count is the maximum after an opener of 1–10 words. The export doesn’t say whether you used “just” in that thread.",
+            say(
+              "A small word and a story that kept going.",
+              "The quick question got a sequel.",
+              "Even ‘quick question’ needs an end credits scene.",
+            ),
+            [
+              ["Uses of “just”", fmt(c.just)],
+              ["Follow-ups after a short opener", fmt(c.scope)],
+            ],
+          );
+          deluxeCallbacks.push([
+            "Just one thing",
+            payoff,
+            say(
+              "A little word to keep in mind.",
+              "Remember this word for the sequel.",
+              "Put a pin in ‘just’. It’s coming back.",
+            ),
+          ]);
+        }
+        if (!d.legacy && c.relays && c.night >= 4) {
+          const payoff = deluxeExtra(
+            92,
+            "The after-hours remix",
+            [
+              "You made ",
+              `${fmt(c.relays)} quick ${c.relays === 1 ? "switch" : "switches"}`,
+              ` between web and mobile. Your busiest late night had ${fmt(c.night)} prompts.`,
+            ],
+            "A quick switch is a change of source within five minutes in the same thread. The busiest midnight-to-5-AM window is a separate count in the exporter’s time zone; the switches need not have happened at night.",
+            say(
+              "Different screens and different hours.",
+              "The mixtape has a mobile afterparty.",
+              "The chat had two screens and still wanted an encore.",
+            ),
+            [
+              ["Web ↔ mobile within 5 minutes", fmt(c.relays)],
+              ["Most prompts, midnight–5 AM", fmt(c.night)],
+            ],
+          );
+          deluxeCallbacks.push([
+            "The handoff",
+            payoff,
+            say(
+              "One way your activity moved around.",
+              "The screen switch gets a remix.",
+              "Changing screens was only the setup.",
+            ),
+          ]);
+        }
+        if (c.peak >= 2 && c.recoveries > 0) {
+          const payoff = deluxeExtra(
+            86,
+            "Parallel plot lines",
+            [
+              "At peak, ",
+              `${fmt(c.peak)} runs overlapped`,
+              `. After ${fmt(c.recoveries)} ${c.recoveries === 1 ? "failure" : "failures"}, the next run in the same thread completed.`,
+            ],
+            "Peak overlap and recovery sequences are independent measurements. A completed run after a failure doesn’t establish that it fixed the problem.",
+            say(
+              "Several things moving, with room for a comeback.",
+              "The traffic jam got a redemption arc.",
+              "A pileup and a comeback. The editors had plenty to work with.",
+            ),
+            [
+              ["Peak overlapping runs", fmt(c.peak)],
+              ["Failure → next run completed", fmt(c.recoveries)],
+            ],
+          );
+          deluxeCallbacks.push([
+            "Multitasking",
+            payoff,
+            say(
+              "The busy part of the story.",
+              "Cue the traffic jam.",
+              "This is where the plot starts to pile up.",
+            ),
+          ]);
+        }
+
+        // The iceberg is a chapter: each tier uses the first supported metric at that depth.
+        const deluxeIceberg = [];
+        const deluxeSurface =
+          c.marathon > 0 && !d.legacy
+            ? [
+                [
+                  "One thread got ",
+                  `${fmt(c.marathon)} ${c.marathon === 1 ? "prompt" : "prompts"}`,
+                  " from you.",
+                ],
+                "Most prompts marked as yours in any single retained thread.",
+              ]
+            : c.runs > 0
+              ? [
+                  ["T3 recorded ", `${fmt(c.runs)} ${c.runs === 1 ? "run" : "runs"}`, "."],
+                  "Total requested runs in retained threads, including agent work where recorded.",
+                ]
+              : c.prompts > 0 && !d.legacy
+                ? [
+                    ["T3 recorded ", `${fmt(c.prompts)} of your prompts`, "."],
+                    "Messages marked as yours in the export window.",
+                  ]
+                : null;
+        const deluxeWorkflow =
+          c.worktrees > 0
+            ? [
+                [
+                  "",
+                  `${fmt(c.worktrees)} ${c.worktrees === 1 ? "thread had" : "threads had"}`,
+                  " a separate working folder recorded.",
+                ],
+                "A Git worktree path was recorded for these threads. Several threads can share the same folder.",
+              ]
+            : !d.legacy && c.relays > 0
+              ? [
+                  [
+                    "You made ",
+                    `${fmt(c.relays)} quick ${c.relays === 1 ? "switch" : "switches"}`,
+                    " between web and mobile.",
+                  ],
+                  "Adjacent prompts in the same thread with different sources, at most five minutes apart. Tied timestamps are excluded.",
+                ]
+              : c.recoveries > 0
+                ? [
+                    [
+                      "The next run completed after ",
+                      `${fmt(c.recoveries)} ${c.recoveries === 1 ? "failure" : "failures"}`,
+                      " in the same thread.",
+                    ],
+                    "Counts failure-to-completion sequences, not inferred fixes.",
+                  ]
+                : null;
+        const deluxeInternals =
+          !d.legacy && c.compactions > 0
+            ? [
+                [
+                  "T3 logged ",
+                  `${fmt(c.compactions)} context ${c.compactions === 1 ? "compaction" : "compactions"}`,
+                  " to make room for more conversation.",
+                ],
+                "A compaction condenses earlier context. This counts compaction records linked to runs requested this year.",
+              ]
+            : !d.legacy && c.cached > 0 && c.cached <= c.input
+              ? [
+                  ["", percent(c.cached, c.input), " of reported input tokens came from cache."],
+                  "Complete main-agent usage records only. This is not a measure of savings.",
+                ]
+              : !d.legacy && c.depth >= 2
+                ? [
+                    ["One subagent chain went ", `${fmt(c.depth)} levels deep`, "."],
+                    "Longest valid parent chain beginning with a subagent created this year; the original thread is level zero.",
+                  ]
+                : null;
+        if (deluxeSurface && (deluxeWorkflow || deluxeInternals)) {
+          const tiers = [
+            [
+              "Surface",
+              deluxeSurface,
+              say("Start with what you saw.", "The tip of the iceberg.", "This part was in plain sight."),
+            ],
+            [
+              "Below deck",
+              deluxeWorkflow,
+              say(
+                "A closer look at the workflow.",
+                "Now we’re below deck.",
+                "The workflow has a basement.",
+              ),
+            ],
+            [
+              "The depths",
+              deluxeInternals,
+              say(
+                "A peek inside the engine.",
+                "Welcome to the machine room.",
+                "Now we’re reading the machine’s diary.",
+              ),
+            ],
+          ];
+          for (const [label, metric, reaction] of tiers) {
+            if (!metric) continue;
+            const [fact, detail] = metric;
+            deluxeIceberg.push(
+              deluxeExtra(0, `Iceberg ${deluxeIceberg.length + 1} · ${label}`, fact, detail, reaction, []),
+            );
+          }
+        }
+        const persona =
+          c.agents >= 20 && c.agents > c.started
+            ? "The Orchestrator"
+            : c.peak >= 8
+              ? "The Multitasker"
+              : c.switches >= 20
+                ? "The Model Hopper"
+                : !d.legacy && days.length >= 5 && hour < 5 && d.hours[hour] > 0
+                  ? "The Night Owl"
+                  : c.prompts >= 20 && c.mobile > c.prompts / 2
+                    ? "The Pocket Developer"
+                    : totalDays >= 20 && weekend > totalDays / 2
+                      ? "The Weekend Warrior"
+                      : c.personalRuns >= 20 &&
+                          first &&
+                          first[1] / c.personalRuns >= 0.9 &&
+                          first[0] !== "Custom model"
+                        ? "The Loyalist"
+                        : c.comeback >= 10
+                          ? "The Regular"
+                          : c.created >= 10 && c.settled / c.created > 0.9
+                            ? "The Closer"
+                            : days.length <= 2
+                              ? "The Newcomer"
+                              : "The Builder";
+        add(
+          "Your threadprint",
+          persona,
+          persona,
+          `${d.year}  /  T3 Code`,
+          note +
+            " Playful titles are based on agent usage, concurrency, model swaps and habits. This summary leaves out your words.",
+          [
+            ["Runs", fmt(c.runs)],
+            ["Active days", fmt(days.length)],
+            ["Settled", `${fmt(c.settled)} / ${fmt(c.created)}`],
+            ...(top ? [["Top model", top[0]]] : []),
+            ...(c.agents ? [["Subagents", fmt(c.agents)]] : []),
+          ],
+        );
+        const closer = cards.pop();
+        const bios = {
+          "The Orchestrator": [
+            `${fmt(c.agents)} subagents. ${fmt(c.started)} threads started by you.`,
+            say(
+              "You bring teams together.",
+              "You coordinate civilizations.",
+              "Nobody warned you about payroll.",
+            ),
+          ],
+          "The Multitasker": [
+            `${c.peak} runs overlapped.`,
+            say("A gift for parallel work.", "One lane was never enough.", "Your taskbar needs a taskbar."),
+          ],
+          "The Model Hopper": [
+            `${c.switches} model changes.`,
+            say(
+              "You like a second opinion.",
+              "You collect second opinions.",
+              "The dropdown is your best friend.",
+            ),
+          ],
+          "The Night Owl": [
+            `Peak hour: ${pad(hour)}:00.`,
+            say("You found your quiet hours.", "The moon is your coworker.", "Sunlight sold separately."),
+          ],
+          "The Pocket Developer": [
+            `${c.mobile} mobile prompts.`,
+            say("You build on the move.", "Your phone is your IDE.", "The laptop is just furniture."),
+          ],
+          "The Weekend Warrior": [
+            `${percent(weekend, totalDays)} on weekends.`,
+            say(
+              "You found weekend momentum.",
+              "Saturdays are for shipping.",
+              "Rest is still a feature request.",
+            ),
+          ],
+          "The Loyalist": [
+            `${first?.[1]} runs with your favorite.`,
+            say("You found your fit.", "You picked a side.", "The other models gave up."),
+          ],
+          "The Regular": [
+            `${c.comeback} days in one thread.`,
+            say("You keep the story going.", "You have a regular table.", "That thread owns you now."),
+          ],
+          "The Closer": [
+            `${c.settled} threads settled.`,
+            say("A tidy finish.", "You like a clean slate.", "The backlog fears you."),
+          ],
+          "The Newcomer": [
+            `${days.length} active days recorded.`,
+            say("Your story starts here.", "The origin story.", "A trailer, not a trilogy yet."),
+          ],
+          "The Builder": [
+            `${fmt(c.runs)} runs across ${c.projects} projects.`,
+            say("Step by step, you build.", "One more run for luck.", "Surely the last tweak this time."),
+          ],
+        };
+        closer.bio = bios[persona];
+        const full = $("length").value === "all";
+        const deluxeShortLimit = Math.min(15, 11 + Math.floor(cards.length / 10));
+        const ranked = cards
+          .filter((card) => !deluxeIceberg.includes(card))
+          .sort((a, b) => b.score - a.score);
+        const selected = new Set([
+          ...ranked.slice(0, full ? ranked.length : deluxeShortLimit - deluxeIceberg.length),
+          ...deluxeIceberg,
+        ]);
+        for (const [tag, payoff, reaction] of deluxeCallbacks) {
+          const setup = cards.find((card) => card.tag === tag);
+          if (selected.has(setup) && selected.has(payoff)) setup.title = reaction;
+        }
+        $("length").options[1].textContent =
+          innerWidth < 520 ? "All stories" : `All stories (${cards.length + 1})`;
+        return [...cards.filter((c) => selected.has(c)), closer];
+      }
+      let data,
+        cards = [],
+        pos = 0,
+        isDemo = false;
+      function draw(canvas) {
+        const details = $("showFacts").checked;
+        const ctx = canvas.getContext("2d"),
+          card = cards[pos],
+          [bg, ink, accent] = palettes[details ? pos % 5 : 0];
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const s = Math.min(canvas.width / 1080, canvas.height / 1350);
+        ctx.save();
+        ctx.translate((canvas.width - 1080 * s) / 2, (canvas.height - 1350 * s) / 2);
+        ctx.scale(s, s);
+        const seed = details ? ((data.counts.runs || 0) % 97) + pos : 7;
+        weave(ctx, 956, 114, 102, seed, accent, previewTurn);
+        const write = (str, y, size, w = 930, x = 70, face = "system-ui, sans-serif", weight = 700) =>
+          type(ctx, str, x, y, size, ink, w, face, weight);
+        write("/// THREADPRINT", 96, 40, 520);
+        if (!details) {
+          write("My coding", 298, 118);
+          write("mixtape.", 416, 118);
+          weave(ctx, 540, 828, 330, seed, accent, -previewTurn);
+          write(`${data.year}    /    ${isDemo ? "DEMO • " : ""}UNOFFICIAL T3 CODE RECAP`, 1280, 29, 940, 70, "monospace");
+          ctx.restore();
+          return;
+        }
+        write(`${pad(pos + 1)}   /   ${card.tag.toUpperCase()}`, 194, 33, 580, 70, "monospace");
+        const fact = explain(card).join("");
+        blockText(ctx, fact, 250, 300, 76, ink);
+        blockText(ctx, card.bio?.[1] || card.title, 560, 135, 48, ink);
+        if (card.rows.length) {
+          card.rows.forEach(([a, b], i) => {
+            const y = 737 + i * 100;
+            ctx.fillStyle = ink;
+            ctx.fillRect(70, y - 10, 940, 2);
+            write(a, y + 57, 43, 495, 70, "system-ui, sans-serif", 500);
+            ctx.textAlign = "right";
+            write(b, y + 57, 43, 408, 1005);
+            ctx.textAlign = "left";
+          });
+        } else if (card.graph === "hours") {
+          const peak = Math.max(...data.hours, 1);
+          data.hours.forEach((v, i) => {
+            ctx.fillStyle = v === peak ? accent : ink;
+            ctx.fillRect(70 + 39 * i, 1120, 32, (-380 * v) / peak);
+          });
+          write("00          06          12          18", 1186, 32, 922, 70, "monospace");
+        } else if (card.graph === "calendar") {
+          const max = Math.max(...Object.values(data.days));
+          for (let i = 0; i < 366; i++) {
+            const day = new Date(Date.UTC(data.year, 0, i + 1)).toISOString().slice(0, 10);
+            if (!day.startsWith(data.year)) break;
+            const v = data.days[day] || 0;
+            ctx.fillStyle = ink;
+            ctx.globalAlpha = v ? 0.32 + 0.68 * Math.sqrt(v / max) : 0.1;
+            ctx.fillRect(
+              72 + (Math.floor(i / 7) % 27) * 35,
+              732 + (i % 7) * 30 + (i >= 189 ? 243 : 0),
+              28,
+              24,
+            );
+          }
+          ctx.globalAlpha = 1;
+        } else weave(ctx, 520, 941, 231, seed + 1, accent, -previewTurn);
+        write(
+          `${data.year}    /    ${isDemo ? "DEMO • " : ""}UNOFFICIAL T3 CODE RECAP`,
+          1280,
+          29,
+          940,
+          70,
+          "monospace",
+        );
+        ctx.restore();
+      }
+      function show(i) {
+        const fromRail = $("list").contains(document.activeElement);
+        const direction = i === pos ? 0 : i > pos ? 1 : -1;
+        pos = i;
+        const c = cards[i];
+        renderEncore(c);
+        present(c, direction);
+        $("details").textContent = c.detail;
+        $("notice").textContent = "";
+
+        updateRail(i);
+        $("jump").selectedIndex = i;
+        $("prev").disabled = !i;
+        $("next").textContent = i === cards.length - 1 ? "Replay ↺" : "Next →";
+        [...$("progress").children].forEach((el, j) => {
+          el.className = j < i ? "past" : "";
+          el.setAttribute("aria-current", j === i ? "true" : "false");
+        });
+        if (fromRail) $("list").querySelector("[aria-current]").focus({ preventScroll: true });
+        // On short screens the old Next button can be a full scroll below the new title.
+        const title = $("storyText").getBoundingClientRect();
+        if (title.top < 0 || title.bottom > innerHeight) $("stage").scrollIntoView({ block: "start" });
+      }
+      function start(d, demo = false, preserve = false) {
+        if (!valid(d)) throw Error();
+        const current = preserve ? cards[pos]?.tag : null;
+        if (!preserve) {
+          $("voice").value = "1";
+          $("length").value = "short";
+        }
+        data = d;
+        cards = stories(d);
+        isDemo = demo;
+        const all = $("length").value === "all";
+        $("jump").hidden = !all;
+        $("progress").hidden = all;
+        $("jump").replaceChildren(...cards.map((c, i) => new Option(`${pad(i + 1)} / ${c.tag}`, i)));
+        $("badge").textContent = demo ? "Demo / Sample data" : `${d.year} / Private`;
+        $("progress").replaceChildren(
+          ...cards.map((c, i) => {
+            let b = document.createElement("button");
+            b.setAttribute("aria-label", c.tag);
+            b.onclick = () => show(i);
+            return b;
+          }),
+        );
+        $("importer").close();
+        $("intro").hidden = true;
+
+        $("story").hidden = false;
+        show(
+          Math.max(
+            0,
+            cards.findIndex((c) => c.tag === current),
+          ),
+        );
+        if (preserve) return;
+        $("method").open = false;
+        $("next").focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+      $("jump").onchange = () => show($("jump").selectedIndex);
+      $("voice").onchange = $("length").onchange = () => start(data, isDemo, true);
+      $("home").onclick = $("finish").onclick = () => {
+        if (!$("story").hidden) {
+          data = null;
+          cards = [];
+          $("poster").width = 1080;
+          $("poster").removeAttribute("aria-label");
+          $("headline").removeAttribute("aria-label");
+          $("chart").removeAttribute("aria-label");
+          cancelAnimationFrame(ticker);
+          for (const id of ["headline", "details", "kicker", "reaction", "evidence", "notice"])
+            $(id).replaceChildren();
+          $("method").open = false;
+          $("encore").replaceChildren();
+          $("chart").replaceChildren();
+          $("progress").replaceChildren();
+          $("jump").replaceChildren();
+          $("list").replaceChildren();
+          $("story").hidden = true;
+
+          $("intro").hidden = false;
+          $("badge").textContent = "Unofficial / T3 Code";
+          ($("reopen").hidden ? $("begin") : $("reopen")).focus();
+          window.scrollTo(0, 0);
+        }
+      };
+      $("demo").onclick = () => start(example, true);
+      $("open").onclick = () => $("file").click();
+      $("begin").onclick = $("privacy").onclick = () => {
+        $("copied").textContent = "";
+        if (!playerBroken) {
+          $("error").textContent = "";
+          $("importTitle").textContent = "Create your mixtape";
+          $("importHint").after($("drop"));
+        }
+        $("importer").showModal();
+        $("importer").scrollTop = 0;
+      };
+      $("close").onclick = () => $("importer").close();
+      for (let year = Math.min(2099, new Date().getFullYear()); year >= 2020; year--)
+        $("exportYear").add(new Option(year, year));
+      $("exportYear").onchange = updateRequest;
+      function updateRequest() {
+        const year = $("exportYear").value;
+        const cmd = "python3 wrapped.py --story index.html --zip" + (year ? ` --year ${year}` : "") + ($("withWords").checked ? " --words" : "");
+        $("command").textContent = cmd;
+        $("request").textContent =
+          `Generate my private T3 Code recap with Threadprint. On the machine with my T3 history, use a fresh private folder accessible from this workspace, outside public directories and version control. Download https://t3.neekoras.com/wrapped.py and https://t3.neekoras.com/index.html as files. Inspect both for completeness and expected local-only behavior before running ${cmd} (Python 3.9+). Only the exporter may read T3 history, read-only. Never upload, print private data, commit, serve or publish outputs. If the command fails or any output is missing, report the redacted error and how to retry in a fresh folder; never link partial files. On success provide separate workspace downloads for threadprint.zip, threadprint.json and the original unmodified index.html using absolute Markdown file links. No file://, localhost or public recap URLs. Explain how to save all three before going offline, directly or over an existing SSH connection. Extract the ZIP and open threadprint.html in Chrome. If it won’t play, open index.html in Chrome and choose Import JSON → threadprint.json. Keep the ZIP, extracted HTML and JSON private.`;
+        $("copied").textContent = "";
+      }
+      updateRequest();
+      $("withWords").onchange = updateRequest;
+      $("promptCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("request").textContent);
+          $("copied").textContent =
+            "Copied. Paste and send it in T3 Code. Download the ZIP and both backup files before going offline. Extract the ZIP and open threadprint.html.";
+        } catch {
+          $("request").parentElement.open = true;
+          $("copied").textContent = "Copy the text below.";
+        }
+      };
+      const cleanCopy = "Open a clean copy of Threadprint (index.html) in Chrome and choose Import JSON → threadprint.json, or download and extract the ZIP again.";
+      let playerBroken = false;
+      function brokenPlayer() {
+        playerBroken = true;
+        for (const id of ["open", "drop", "importHint", "reopen"]) $(id).hidden = true;
+        $("file").disabled = true;
+        recover(`This player is damaged. ${cleanCopy}`);
+      }
+      function recover(message) {
+        if (!$("importer").open) $("privacy").click();
+        $("importTitle").textContent = "Recover your recap";
+        $("error").textContent = message;
+        $("error").after($("drop"));
+        $("importer").scrollTop = 0;
+      }
+      // A hand-edited JSON file can contain arbitrary text in otherwise valid
+      // rows. Keep the same label boundary as the exporter before rendering it.
+      const publicModels = new Set(`claude-fable-5 claude-fable-5-2 claude-haiku-4-5 claude-opus-4-1 claude-opus-4-5 claude-opus-4-6 claude-opus-4-7 claude-opus-4-8 claude-opus-5 claude-opus-5-5 claude-sonnet-4 claude-sonnet-4-5 claude-sonnet-4-6 claude-sonnet-5 deepseek-v3.2 deepseek-v4-pro gemini-2.5-flash gemini-2.5-pro gemini-3-flash-preview gemini-3-pro-preview gemini-3.1-pro-preview glm-5 gpt-4.1 gpt-4o gpt-5 gpt-5-codex gpt-5-mini gpt-5.1 gpt-5.1-codex gpt-5.1-codex-max gpt-5.2 gpt-5.2-codex gpt-5.3-codex gpt-5.3-codex-spark gpt-5.4 gpt-5.4-mini gpt-5.5 gpt-6 gpt-6.1 gpt-6.2 gpt-6.2-astra gpt-6.2-sol gpt-6.3-astra grok-code-fast-1 haiku kimi-k2.5 o1 o3 o4-mini opus qwen3-coder sonnet`.split(" "));
+      const publicWords = new Set(`actually add again also always amazing another anyway app awesome back better big broken build button change check clean code commit cool copy crazy create css cute damn deploy design different done edit everything exactly explain fast feature file find first fix flow font fun good great help hey idea image improve instead interface just keep know last layout lets like literally little look love make maybe merge mobile model move much new next nice no ok okay old open option orchestrate page perfect plan please pretty project prompt push really redo remove research review right run same send server show simple site small something start still stop stuff super sure test text thank thanks thing think thread time try ui wait want website work working wrong yeah yes yet yo`.split(" "));
+      const publicPhrases = new Set("keep going|make it|can you|i want|i think|go ahead|for fun|looks good|fix it|try again|one more|do it|what if|how do|lets go".split("|"));
+      function prepare(d) {
+        const model = name => publicModels.has(name) ? name : "Custom model";
+        const labels = rows => (rows ?? []).map(([name, count]) => [model(name), count]);
+        d = {
+          ...d,
+          models: labels(d.models), personal: labels(d.personal), delegated: labels(d.delegated),
+          months: d.months.map(([month, name]) => [month, model(name)]),
+          words: d.words.filter(([word]) => publicWords.has(word)),
+          phrases: d.phrases.filter(([phrase]) => publicPhrases.has(phrase)),
+        };
+        $("importer").close();
+        $("importMemory").hidden = $("forgetImport").hidden;
+        $("readyYear").textContent = `${d.year} / Private • Offline`;
+        const includes = ["activity totals"];
+        if (Object.keys(d.days).length) includes.push("dates and hours");
+        if (d.models.length) includes.push("model labels");
+        if (d.words.length || d.phrases.length) includes.push("frequent words or phrases");
+        $("contents").textContent = `This file contains ${includes.join(", ")}. Nothing is uploaded.`;
+        $("playPrivate").onclick = () => {
+          $("ready").close();
+          try {
+            start(d);
+          } catch {
+            brokenPlayer();
+          }
+        };
+        $("ready").showModal();
+      }
+      const readyControls = ["ready", "readyYear", "contents", "playPrivate", "cancelPrivate"].every(id => $(id));
+      if (readyControls) {
+        $("cancelPrivate").onclick = () => $("ready").close();
+        $("ready").onclose = () => {
+          if ($("ready").open) return;
+          $("playPrivate").onclick = null;
+          if ($("story").hidden && !$("reopen").hidden && !document.querySelector("dialog[open]")) {
+            $("reopen").focus();
+          }
+        };
+      }
+      async function load(f) {
+        if (!f) return;
+        if (playerBroken) return brokenPlayer();
+        $("preview").close();
+        let data;
+        try {
+          if (/\.zip$/i.test(f.name)) return recover("Extract the ZIP first, then open threadprint.html in Chrome. Only threadprint.json goes here.");
+          if (/\.html?$/i.test(f.name)) return recover("Open the extracted HTML directly in Chrome, or choose the separate threadprint.json here.");
+          if (!/\.json$/i.test(f.name) || f.size > 131072) return recover("Choose threadprint.json (up to 128 KiB), never a database or ZIP.");
+          data = JSON.parse(await f.text());
+          if (!valid(data)) throw Error();
+        } catch {
+          return recover("This isn’t a complete Threadprint recap. Download threadprint.json again or retry the export in a fresh folder.");
+        }
+        try {
+          $("forgetImport").hidden = false;
+          prepare(data);
+          $("reopen").onclick = () => prepare(data);
+          $("reopen").hidden = false;
+        } catch { brokenPlayer(); }
+      }
+      // Discard the imported summary and any rendered copies, restoring the original file.
+      $("forgetImport").onclick = () => location.reload();
+      $("drop").onclick = () => $("file").click();
+      $("file").onchange = (e) => {
+        load(e.target.files[0]);
+        e.target.value = "";
+      };
+      window.ondragover = (e) => e.preventDefault();
+      window.ondrop = (e) => {
+        e.preventDefault();
+        if (document.querySelector("dialog[open]:not(#importer)")) return;
+        load(e.dataTransfer.files[0]);
+      };
+      $("next").onclick = () => show((pos + 1) % cards.length);
+      $("prev").onclick = () => show(Math.max(0, pos - 1));
+      window.onkeydown = (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
+            $("story").hidden || document.querySelector("dialog[open]") || e.target.tagName === "SELECT")
+          return;
+        if (e.key === "ArrowRight") $("next").click();
+        if (e.key === "ArrowLeft") $("prev").click();
+        if (e.key === "Escape") $("home").click();
+      };
+      let touch;
+      $("stage").ontouchstart = (e) => {
+        touch = e.touches.length === 1 && !e.target.closest("#chart, #encore") ? e.touches[0] : null;
+      };
+      $("stage").ontouchcancel = () => {
+        touch = null;
+      };
+      $("stage").ontouchend = (e) => {
+        if (!touch) return;
+        const dx = e.changedTouches[0].clientX - touch.clientX;
+        const dy = e.changedTouches[0].clientY - touch.clientY;
+        touch = null;
+        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.4)) $(dx < 0 ? "next" : "prev").click();
+      };
+      async function output(copy) {
+        try {
+          cancelAnimationFrame(spinFrame);
+          $("posterNotice").textContent = "";
+          const c = $("poster");
+          if (copy) {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": posterFile() })]);
+            $("posterNotice").textContent = "Image copied.";
+          } else {
+            const a = document.createElement("a");
+            const track = $("showFacts").checked ? pad(pos + 1) : "cover";
+            a.download = `threadprint-${data.year}-${track}-${c.width}x${c.height}.png`;
+            a.href = c.toDataURL();
+            a.click();
+          }
+        } catch {
+          $("posterNotice").textContent = copy
+            ? "Clipboard unavailable. Use Save PNG instead."
+            : "Could not create image. Try another size.";
+        }
+      }
+      $("copy").onclick = () => output(true);
+
+      function updateRail(i) {
+        const ring = $("index");
+        ring.style.setProperty("--value", (100 * (i + 1)) / cards.length);
+        ring.textContent = pad(i + 1);
+        const needle = document.createElement("span");
+        needle.className = "needle";
+        needle.setAttribute("aria-hidden", "true");
+        ring.append(needle);
+        ring.setAttribute("aria-label", `Story ${i + 1} of ${cards.length}`);
+        const first = Math.max(0, Math.min(i - 4, cards.length - 10));
+        $("list").replaceChildren();
+        cards.slice(first, first + 10).forEach((card, k) => {
+          const button = document.createElement("button");
+          button.textContent = `${pad(first + k + 1)}   ${card.tag}`;
+          if (first + k === i) button.setAttribute("aria-current", "step");
+          button.onclick = () => {
+            show(first + k);
+            $("list").querySelector("[aria-current]").focus({ preventScroll: true });
+          };
+          $("list").append(button);
+        });
+      }
+      const tracks = [
+        ["Opening credits", "2,100 runs"],
+        ["Model chart", "claude-opus"],
+        ["Activity", Object.keys(example.days).length + " days"],
+        ["Rapid fire", "18 prompts / hour"],
+        ["On repeat", "“one more”"],
+      ];
+      $("exampleView").innerHTML =
+        '<div class="album"><div id="wave" aria-hidden="true"></div><div id="record" aria-hidden="true"></div><small>SAMPLE MIX / 2026</small><button id="beat" aria-label="Pause animation">Ⅱ</button></div>';
+      for (let i = 0; i < 9; i++) {
+        const groove = document.createElement("i");
+        groove.style.setProperty("--i", i);
+        $("record").append(groove);
+      }
+      $("beat").onclick = () => {
+        const paused = $("beat").parentElement.classList.toggle("paused");
+        $("beat").textContent = paused ? "▶" : "Ⅱ";
+        $("beat").setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+      };
+      for (let i = 0; i < 32; i++) {
+        const bar = document.createElement("i");
+        bar.style.setProperty("--period", `${1200 + 300 * Math.sin(i * 0.37)}ms`);
+        bar.style.setProperty("--offset", `${-i * 73}ms`);
+        bar.style.height = 12 + 65 * Math.abs(Math.cos(i * 0.24) * Math.sin(i * 0.08)) + "%";
+        $("wave").append(bar);
+      }
+      tracks.forEach(([tag, val], i) => {
+        const button = document.createElement("button");
+        button.className = "track";
+        button.style.setProperty("--delay", `${70 + i * 40}ms`);
+        button.innerHTML = `<small>${pad(i + 1)}</small><b>${tag}</b><span>${val} ↗</span>`;
+        button.onclick = () => {
+          start(example, true);
+          if (!cards.some((c) => c.tag === tag)) {
+            $("length").value = "all";
+            start(example, true, true);
+          }
+          show(cards.findIndex((c) => c.tag === tag));
+        };
+        $("exampleView").append(button);
+      });
+      window.openStudio = (() => {
+        const el = (name) => $(`tp-studio${name ? `-${name}` : ""}`);
+        const dialog = el();
+        const canvas = el("canvas");
+        const ctx = canvasContext(canvas);
+        const questionSide = dialog.querySelector('[value="question"]');
+        const answerSide = dialog.querySelector('[value="answer"]');
+        const titles = {
+          album: "Album back cover",
+          quiz: "Guess my stats",
+          persona: "Personality card",
+        };
+        const traits = {
+          "The Orchestrator": [
+            "Gets specialists working together.",
+            "Underestimates the handoff.",
+            "Turns a big task into a team brief.",
+          ],
+          "The Multitasker": [
+            "Keeps independent tasks moving.",
+            "Too many open loops.",
+            "Starts the next run while one is still going.",
+          ],
+          "The Model Hopper": [
+            "Finds a fresh angle when stuck.",
+            "Switches before testing the first answer.",
+            "Changes models mid-thread for a second opinion.",
+          ],
+          "The Night Owl": [
+            "Finds focus in the quiet hours.",
+            "Loses track of bedtime.",
+            "Starts one last run after dark.",
+          ],
+          "The Pocket Developer": [
+            "Keeps work moving away from the desk.",
+            "A small screen hides the big picture.",
+            "Sends a follow-up from the phone.",
+          ],
+          "The Weekend Warrior": [
+            "Makes good use of uninterrupted time.",
+            "Lets projects eat into downtime.",
+            "Saves a build for Saturday.",
+          ],
+          "The Loyalist": [
+            "Knows their favorite model’s quirks.",
+            "Misses when another model fits better.",
+            "Picks the same model without a second thought.",
+          ],
+          "The Regular": [
+            "Builds on context from earlier sessions.",
+            "Keeps a thread going past its prime.",
+            "Returns to the same thread the next day.",
+          ],
+          "The Closer": [
+            "Gets work across the finish line.",
+            "Wraps up before trying one more angle.",
+            "Settles the thread when the work is done.",
+          ],
+          "The Newcomer": [
+            "Asks fresh questions.",
+            "Is still finding a reliable workflow.",
+            "Tries a small task to see what works.",
+          ],
+          "The Builder": [
+            "Improves things one pass at a time.",
+            "Always spots one more tweak.",
+            "Runs another pass before calling it done.",
+          ],
+        };
+        const personaAccents = ["#c4ff57", "#65e4f7", "#ffae91", "#d6baff", "#ffd675", "#fcb4ef"];
+        const traitLabels = ["Strength", "Weakness", "Signature habit"];
+        const paper = "#fbfcf7";
+        const dark = "#151617";
+        const lime = "#c4ff57";
+        const mono = "ui-monospace, monospace";
+        let mode, tracks, highlights, metrics, persona, recap, demo;
+
+        function buildMetrics() {
+          const c = data.counts;
+          return [
+            ["Runs", c.runs, "How many runs did T3 record?", "recorded runs, including agent work"],
+            ...(data.legacy
+              ? []
+              : [["Prompts", c.prompts, "How many prompts did I send?", "prompts sent by me"]]),
+            [
+              "Active days",
+              Object.keys(data.days).length,
+              "On how many days was I active?",
+              data.legacy ? "days with recorded runs" : "days with a prompt from me",
+            ],
+            [
+              "Threads created",
+              c.created,
+              "How many threads were created?",
+              "threads created, including subagents",
+            ],
+            [
+              "Threads settled",
+              c.settled,
+              "How many threads were settled?",
+              "threads created this year and now settled",
+            ],
+            [
+              "Subagent threads",
+              c.agents,
+              "How many subagent threads were created?",
+              "subagent threads created",
+            ],
+            ["Longest streak", c.streak, "How long was my longest streak?", "days of activity in a row"],
+          ].filter(([, value]) => Number.isFinite(value) && value > 0);
+        }
+
+        function renderTracks() {
+          const controls = el("tracks").querySelectorAll("select");
+          controls.forEach((control, i) => {
+            control.value = String(highlights[i]);
+            for (const option of control.options) {
+              const value = Number(option.value);
+              option.disabled = value !== highlights[i] && highlights.includes(value);
+            }
+          });
+        }
+
+        function buildTrackControls() {
+          el("track-hint").textContent =
+            highlights.length === 3
+              ? "Choose three highlights. Use the arrows to change their order."
+              : "This recap has fewer than three highlights. The cover uses the tracks available.";
+          el("tracks").replaceChildren(
+            ...highlights.map((_, i) => {
+              const row = document.createElement("li");
+              const select = document.createElement("select");
+              select.setAttribute("aria-label", `Highlight ${i + 1}`);
+              select.replaceChildren(...tracks.map((card, index) => new Option(card.tag, index)));
+              select.onchange = () => {
+                highlights[i] = Number(select.value);
+                renderTracks();
+                render();
+              };
+              row.append(select);
+              for (const step of [-1, 1]) {
+                const next = i + step;
+                const button = document.createElement("button");
+                button.className = "tp-studio-track-move";
+                button.type = "button";
+                button.textContent = step < 0 ? "↑" : "↓";
+                button.setAttribute("aria-label", `Move highlight ${i + 1} ${step < 0 ? "up" : "down"}`);
+                button.disabled = next < 0 || next >= highlights.length;
+                button.onclick = () => {
+                  [highlights[i], highlights[next]] = [highlights[next], highlights[i]];
+                  renderTracks();
+                  render();
+                };
+                row.append(button);
+              }
+              return row;
+            }),
+          );
+          renderTracks();
+        }
+
+        function line(text, x, y, size, color, max, face, weight) {
+          type(ctx, text, x, y, size, color, max, face, weight);
+        }
+
+        function rule(x, y, width, color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, width, 2);
+        }
+
+        function frame(bg, ink, accent, label, seed) {
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          line("/// THREADPRINT", 72, 106, 37, ink, 600, mono);
+          weave(ctx, 944, 117, 70, seed, accent, previewTurn);
+          rule(72, 163, 936, ink);
+          line(label, 72, 225, 30, ink, 936, mono);
+          rule(72, 1230, 936, ink);
+          line(
+            `${recap.year}  /  ${demo ? "DEMO · " : ""}UNOFFICIAL T3 CODE RECAP`,
+            72,
+            1286,
+            28,
+            ink,
+            936,
+            mono,
+          );
+        }
+
+        function barcode(x, y) {
+          ctx.fillStyle = paper;
+          for (const width of [4, 9, 3, 5, 11, 4, 9, 3, 6, 4, 11, 7, 4, 3, 9, 5, 3, 10, 7, 5]) {
+            ctx.fillRect(x, y, width, 54);
+            x += width + 4;
+          }
+        }
+
+        function drawAlbum() {
+          const selected = highlights.map((index) => tracks[index]);
+          frame(dark, paper, lime, "ALBUM SLEEVE / BACK COVER", 14);
+          line("The Mixtape", 72, 357, 125, paper, 936);
+          line("TRACK LIST", 72, 469, 29, lime, 936, mono);
+          const facts = el("stats").checked ? selected.map((card) => explain(card).join("")) : [];
+          selected.forEach((card, i) => {
+            const y = 505 + i * 204;
+            rule(72, y, 936, "#666765");
+            line(pad(i + 1), 72, y + 66, 40, lime, 89, mono);
+            line(card.tag, 175, y + 66, 54, paper, 833);
+            if (facts.length) blockText(ctx, facts[i], y + 80, 114, 40, paper, false);
+          });
+          line("THREADPRINT / THE YEAR IN T3 CODE", 72, 1189, 27, paper, 650, mono);
+          barcode(808, 1140);
+          return [
+            "Album back cover",
+            ...selected.map((card, i) => `Track ${i + 1}: ${card.tag}`),
+            ...facts,
+          ];
+        }
+
+        function drawQuiz() {
+          const index = Number(el("metric").value);
+          const [label, value, question, unit] = metrics[index];
+          const answer = answerSide.checked;
+          const bg = answer ? lime : "#29204c";
+          const ink = answer ? dark : paper;
+          const accent = answer ? "#355622" : "#d6baff";
+          frame(bg, ink, accent, `GUESS MY STATS / ${answer ? "ANSWER" : "QUESTION"}`, 32);
+          ctx.beginPath();
+          ctx.arc(540, 505, 205, 0, Math.PI * 2);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = accent;
+          ctx.stroke();
+          ctx.textAlign = "center";
+          line(answer ? "✓" : "?", 540, 602, 278, ink, 380);
+          line(label.toUpperCase(), 540, 775, 31, accent, 936, mono);
+          if (answer) {
+            line(fmt(value), 540, 979, 184, ink, 932);
+            line(unit, 540, 1074, 45, ink, 936);
+          } else {
+            blockText(ctx, question, 811, 236, 100, ink, true);
+            line("Make your guess before you see the answer.", 540, 1137, 36, ink, 936);
+          }
+          ctx.textAlign = "left";
+          return answer
+            ? ["Guess my stats, answer", label, `${fmt(value)} ${unit}`]
+            : ["Guess my stats, question", question];
+        }
+
+        function blockText(ctx, text, top, height, size, color, centered) {
+          let lines;
+          do {
+            ctx.font = `760 ${size}px system-ui, sans-serif`;
+            lines = [""];
+            for (const word of text.split(" ")) {
+              const joined = `${lines.at(-1)} ${word}`.trim();
+              if (lines.at(-1) && ctx.measureText(joined).width > 936) lines.push(word);
+              else lines[lines.length - 1] = joined;
+            }
+            if (lines.length * size * 1.06 <= height) break;
+            size -= 4;
+          } while (size >= 32);
+          lines.forEach((text, i) =>
+            line(text, centered ? 540 : 72, top + size * (1 + i * 1.06), size, color, 936, undefined, 760),
+          );
+        }
+
+        function drawPersona() {
+          const name = persona.big;
+          const number = Object.keys(traits).indexOf(name) + 1;
+          const accent = personaAccents[Math.max(0, number - 1) % personaAccents.length];
+          const profile = traits[name];
+          frame(
+            dark,
+            paper,
+            accent,
+            `COLLECTOR CARD / ${pad(number)} OF ${Object.keys(traits).length}`,
+            number + 47,
+          );
+          weave(ctx, 840, 446, 142, number + 15, accent, -previewTurn);
+          const [article, ...words] = name.split(" ");
+          line(article, 72, 371, 58, accent, 525);
+          line(words.join(" "), 72, 488, 104, paper, 576, undefined, 850);
+          profile.forEach((description, i) => {
+            const y = 642 + i * 140;
+            rule(72, y, 936, "#666765");
+            line(traitLabels[i].toUpperCase(), 72, y + 46, 28, accent, 936, mono);
+            line(description, 72, y + 103, 41, paper, 936);
+          });
+          const evidence = el("stats").checked ? persona.bio?.[0] : "";
+          if (evidence) line(`RECORDED STAT  /  ${evidence}`, 72, 1152, 30, accent, 936, mono);
+          return [
+            "Personality collector card",
+            name,
+            ...profile.map((text, i) => `${traitLabels[i]}: ${text}`),
+            ...(evidence ? [evidence] : []),
+          ];
+        }
+
+        const draw = { album: drawAlbum, quiz: drawQuiz, persona: drawPersona };
+
+        function render() {
+          if (recap !== data) {
+            dialog.close();
+            return;
+          }
+          el("status").textContent = "";
+          canvas.setAttribute(
+            "aria-label",
+            [...draw[mode](), String(recap.year), ...(demo ? ["Demo"] : [])].join(". "),
+          );
+          const answer = answerSide.checked;
+          el("save").textContent =
+            mode === "quiz" ? `Save ${answer ? "answer" : "question"} PNG` : "Save PNG";
+          if (mode === "quiz") {
+            el("privacy").textContent = answer
+              ? "This image includes the exact stat. Save it separately if you want people to guess first."
+              : "The question image leaves out the answer. Choose Answer to preview and save the exact stat.";
+          }
+        }
+
+        el("close").onclick = () => dialog.close();
+        el("stats").onchange = render;
+        questionSide.onchange = answerSide.onchange = render;
+        el("metric").onchange = () => {
+          questionSide.checked = true;
+          render();
+        };
+        dialog.addEventListener("close", () => {
+          if (dialog.open) return;
+          tracks = highlights = metrics = persona = recap = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.removeAttribute("aria-label");
+          el("tracks").replaceChildren();
+          el("metric").replaceChildren();
+        });
+        el("save").onclick = () => {
+          if (recap !== data) {
+            dialog.close();
+            return;
+          }
+          const variant = mode === "quiz" ? `-${answerSide.checked ? "answer" : "question"}` : "";
+          try {
+            const link = document.createElement("a");
+            link.download = `threadprint-${recap.year}-${mode}${variant}${demo ? "-demo" : ""}.png`;
+            cancelAnimationFrame(spinFrame);
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            el("status").textContent = "PNG ready to download.";
+          } catch {
+            el("status").textContent = "Could not save the image. Try again.";
+          }
+        };
+
+        return (nextMode) => {
+          if (!data || !cards.length || !Object.hasOwn(titles, nextMode)) return;
+          if (!ctx) return imageUnavailable();
+          mode = nextMode;
+          recap = data;
+          demo = isDemo;
+          persona = cards.at(-1);
+          metrics = buildMetrics();
+          tracks = cards.slice(0, -1);
+          highlights = [pos, 0, 1, 2]
+            .filter((index, i, candidates) => index < tracks.length && candidates.indexOf(index) === i)
+            .slice(0, 3);
+          el("title").textContent = titles[mode];
+          el("album").hidden = mode !== "album";
+          el("quiz").hidden = mode !== "quiz";
+          el("stat-control").hidden = mode === "quiz" || (mode === "persona" && !persona.bio?.[0]);
+          el("stats").checked = false;
+          questionSide.checked = true;
+          if (mode === "album") {
+            buildTrackControls();
+            el("stat-label").textContent = "Include the stat from each selected story";
+            el("privacy").textContent =
+              "Only titles appear by default. Stats can include words, dates or model names. Check the preview before sharing.";
+          } else if (mode === "quiz") {
+            el("metric").replaceChildren(...metrics.map(([label], i) => new Option(label, i)));
+          } else {
+            el("stat-label").textContent = "Include the recorded stat behind this personality";
+            el("privacy").textContent =
+              "The image includes your personality and playful traits. The recorded stat is optional.";
+          }
+          render();
+          if (!dialog.open) dialog.showModal();
+          spinPreview(dialog, () => draw[mode]());
+          dialog.scrollTop = 0;
+        };
+      })();
+
+      (() => {
+        const dialog = document.getElementById("tpVideo");
+        const part = (name) => document.getElementById(`tpVideo${name}`);
+        const canvas = part("Canvas");
+        const context = canvasContext(canvas, { alpha: false });
+        const picker = part("Scene");
+        const play = part("Play");
+        const record = part("Record");
+        const cancel = part("Cancel");
+        const download = part("Download");
+        const progress = part("Progress");
+        const status = part("Status");
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        const secondsPerScene = 3;
+        const sceneTime = secondsPerScene * 1000;
+        const formats = ["video/mp4;codecs=avc1.420028", "video/mp4", "video/webm;codecs=vp9"];
+        const unsupported = context
+          ? "Video recording unavailable. Preview scenes here or close to save a PNG."
+          : "Video unavailable. Select a scene to read its caption.";
+        const formatError = "This browser couldn’t produce a video file. Try again or save a recap image.";
+
+        let recap;
+        let scenes = [];
+        let supportedFormats = [];
+        let previewFrame = 0;
+        let previewElapsed = 0;
+        let recording;
+        let videoUrl;
+
+        function buildScenes() {
+          // Construct an allowlist instead of rendering the story cards, which can contain private details.
+          scenes = [
+            { name: "Opening credits", title: ["Your year", "in T3 Code"], caption: "YEAR IN REVIEW" },
+          ];
+          if (part("Activity").checked) {
+            scenes.push({
+              name: "Activity totals",
+              title: ["By the", "numbers"],
+              caption: "ACTIVITY TOTALS",
+              stats: recap.stats,
+            });
+          }
+          if (part("Highlights").checked && recap.records.length) {
+            scenes.push({
+              name: "Personal records",
+              title: ["On", "repeat"],
+              caption: "PERSONAL RECORDS",
+              stats: recap.records,
+            });
+          }
+          if (part("Persona").checked) {
+            const [article, ...words] = recap.persona.split(" ");
+            scenes.push({
+              name: "Threadprint persona",
+              title: [article, words.join(" ")].filter(Boolean),
+              caption: "YOUR THREADPRINT",
+            });
+          }
+          picker.replaceChildren(
+            ...scenes.map(({ name }, index) => new Option(`${index + 1}. ${name}`, index)),
+          );
+          fitSceneLabels();
+          part("Meta").textContent = `${scenes.length * secondsPerScene} sec · 9:16 · Silent · Local`;
+          showFrame(0);
+        }
+
+        function fitSceneLabels() {
+          const short = { "Opening credits": "Opening", "Activity totals": "Activity",
+            "Personal records": "Records", "Threadprint persona": "Persona" };
+          for (const option of picker.options) {
+            const index = option.index;
+            option.label = innerWidth < 520 ? `${index + 1}. ${short[scenes[index].name]}` : option.text;
+          }
+        }
+        window.addEventListener("resize", () => {
+          if (dialog.open && scenes.length) fitSceneLabels();
+        });
+
+        function text(value, x, y, size, color, maxWidth, mono = false) {
+          context.font = `800 ${size}px ${mono ? "monospace" : "system-ui, sans-serif"}`;
+          context.fillStyle = color;
+          context.fillText(value, x, y, maxWidth);
+        }
+
+        function drawFrame(index, sceneElapsed) {
+          if (!context) return;
+          const { width, height } = canvas;
+          const scene = scenes[index];
+          const lime = "#c4ff57";
+          const dark = "#151617";
+          const light = "#fbfcf7";
+          const inverse = scene.name === "Threadprint persona";
+          const bg = inverse ? lime : dark;
+          const ink = inverse ? dark : light;
+          const accent = inverse ? dark : lime;
+          const motion = !reducedMotion.matches;
+          const still = sceneElapsed === undefined;
+          const elapsed = sceneElapsed ?? 800;
+
+          context.fillStyle = bg;
+          context.fillRect(0, 0, width, height);
+          text("/// THREADPRINT", 56, 93, 28, ink, 540, true);
+          context.fillStyle = ink;
+          context.globalAlpha = 0.24;
+          context.fillRect(56, 117, 608, 2);
+          context.globalAlpha = 1;
+
+          // Etched record grooves carry the motion while the copy holds still for reading.
+          context.save();
+          context.translate(518, 380);
+          const clock = index * sceneTime + elapsed;
+          context.rotate(motion ? (clock * Math.PI * 2) / 3600 : 0);
+          context.strokeStyle = accent;
+          for (let radius = 45; radius <= 235; radius += 19) {
+            const phase = ((clock - (60 * (radius - 45)) / 19) * Math.PI * 2) / 2000;
+            const groove = radius * (motion ? 0.95 + 0.05 * Math.cos(phase) : 1);
+            context.beginPath();
+            context.globalAlpha = 0.25;
+            context.lineWidth = 2;
+            context.arc(0, 0, groove, 0, Math.PI * 2);
+            context.stroke();
+            context.beginPath();
+            context.globalAlpha = 0.88;
+            context.lineWidth = 4;
+            const angle = radius / 62 + (motion ? 0.36 * Math.sin(phase) : 0);
+            context.arc(0, 0, groove, angle, angle + 0.76);
+            context.stroke();
+          }
+          context.fillStyle = accent;
+          context.beginPath();
+          context.arc(0, 0, 10, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+
+          const enter = motion ? 1 - Math.pow(1 - Math.min(elapsed / 260, 1), 3) : 1;
+          context.save();
+          context.translate(0, 18 * (1 - enter));
+          text(scene.caption, 56, 670, 24, accent, 608, true);
+          scene.title.forEach((line, lineIndex) => text(line, 55, 764 + 86 * lineIndex, 80, ink, 608));
+          scene.stats?.forEach(([label, amount], row) => {
+            const y = 944 + 56 * row;
+            context.globalAlpha = 0.25;
+            context.fillStyle = ink;
+            context.fillRect(56, y - 36, 608, 2);
+            context.globalAlpha = 1;
+            text(label, 56, y, 28, ink, 360);
+            context.textAlign = "right";
+            text(amount, 664, y, 28, accent, 220, true);
+            context.textAlign = "left";
+          });
+          context.restore();
+
+          const segment = (608 - 10 * (scenes.length - 1)) / scenes.length;
+          for (let i = 0; i < scenes.length; i++) {
+            const start = 56 + i * (segment + 10);
+            context.fillStyle = accent;
+            context.globalAlpha = 0.24;
+            context.fillRect(start, 1128, segment, 5);
+            context.globalAlpha = 1;
+            if (i === index) context.fillRect(start, 1128, segment * (still ? 1 : elapsed / sceneTime), 5);
+          }
+          text(
+            `${recap.year} / ${recap.demo ? "DEMO / " : ""}UNOFFICIAL T3 CODE RECAP`,
+            56,
+            1199,
+            24,
+            ink,
+            608,
+            true,
+          );
+        }
+
+        function showFrame(index, elapsed) {
+          const scene = scenes[index];
+          const stats = (scene.stats || []).map(([label, amount]) => `${label}: ${amount}`);
+          const caption = [scene.title.join(" "), ...stats].join(" · ");
+          if (part("Frame").textContent !== caption) {
+            picker.value = index;
+            part("Frame").textContent = caption;
+            canvas.setAttribute("aria-label", `${scene.name}: ${caption}`);
+          }
+          drawFrame(index, elapsed);
+        }
+
+        function showTime(elapsed) {
+          const index = Math.min(Math.floor(elapsed / sceneTime), scenes.length - 1);
+          showFrame(index, elapsed - index * sceneTime);
+        }
+
+        function stopPreview(pause = false) {
+          cancelAnimationFrame(previewFrame);
+          previewFrame = 0;
+          if (!pause) previewElapsed = 0;
+          play.textContent = previewElapsed ? "Resume preview" : "Play preview";
+        }
+
+        function clearDownload() {
+          if (videoUrl) URL.revokeObjectURL(videoUrl);
+          videoUrl = null;
+          download.hidden = true;
+          download.removeAttribute("href");
+          download.removeAttribute("download");
+        }
+
+        function updateControls() {
+          const busy = Boolean(recording);
+          const idleLabel = download.hidden ? "Record video" : "Record again";
+          part("Content").disabled = busy;
+          picker.disabled = busy;
+          play.disabled = busy || !context;
+          record.disabled = !supportedFormats.length;
+          record.textContent = idleLabel;
+          record.hidden = busy || !supportedFormats.length;
+          cancel.hidden = !busy;
+          progress.hidden = !busy;
+        }
+
+        function releaseRecording(job) {
+          recording = null;
+          cancelAnimationFrame(job.frame);
+          clearTimeout(job.timeout);
+          job.recorder.ondataavailable = job.recorder.onerror = job.recorder.onstop = null;
+          if (job.recorder.state !== "inactive") job.recorder.stop();
+          job.stream.getTracks().forEach((track) => track.stop());
+          job.chunks.length = 0;
+        }
+
+        function finishRecording(job, message) {
+          if (!job || recording !== job) return;
+          const returnFocus = document.activeElement === cancel;
+          releaseRecording(job);
+          updateControls();
+          status.textContent = message;
+          if (returnFocus) (download.hidden ? record : download).focus({ preventScroll: true });
+          status.scrollIntoView({ block: "nearest" });
+        }
+
+        function startRecorder(stream) {
+          for (const mimeType of supportedFormats) {
+            try {
+              const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3000000 });
+              recorder.start();
+              return recorder;
+            } catch {
+              // Reported support can differ from actual encoders available on this device.
+            }
+          }
+          throw Error("No video encoder started");
+        }
+
+        function recordVideo() {
+          if (recording || !supportedFormats.length) return;
+          stopPreview();
+          clearDownload();
+          showFrame(0, 0);
+          let stream;
+          let recorder;
+          try {
+            stream = canvas.captureStream(24);
+            recorder = startRecorder(stream);
+          } catch {
+            stream?.getTracks().forEach((track) => track.stop());
+            updateControls();
+            status.textContent = formatError;
+            status.scrollIntoView({ block: "nearest" });
+            return;
+          }
+
+          const job = { stream, recorder, chunks: [], done: false };
+          recording = job;
+          const duration = scenes.length * sceneTime;
+          progress.value = 0;
+          status.textContent = `Recording ${scenes.length * secondsPerScene} seconds… Keep this tab open.`;
+          updateControls();
+          cancel.focus({ preventScroll: true });
+          status.scrollIntoView({ block: "nearest" });
+
+          recorder.ondataavailable = ({ data: chunk }) => {
+            if (chunk.size) job.chunks.push(chunk);
+          };
+          recorder.onerror = () => finishRecording(job, formatError);
+          recorder.onstop = () => {
+            const mimeType = (job.chunks[0]?.type || recorder.mimeType).split(";")[0];
+            const extension = { "video/mp4": "mp4", "video/webm": "webm" }[mimeType];
+            if (!job.done || !job.chunks.length || !extension) {
+              finishRecording(job, formatError);
+              return;
+            }
+            videoUrl = URL.createObjectURL(new Blob(job.chunks, { type: mimeType }));
+            download.href = videoUrl;
+            download.download = `threadprint-${recap.year}${recap.demo ? "-demo" : ""}.${extension}`;
+            download.textContent = `Download ${extension.toUpperCase()} ↓`;
+            download.hidden = false;
+            finishRecording(job, `Your ${extension.toUpperCase()} is ready to download.`);
+          };
+
+          // Use frame timestamps for preview/encoding and a timeout to recover from a stalled recorder.
+          const started = performance.now();
+          const [videoTrack] = stream.getVideoTracks();
+          const frameInterval = 1000 / 24;
+          let lastFrame = -1;
+          const animate = (now) => {
+            const elapsed = Math.max(0, Math.min(now - started, duration));
+            const frame = Math.floor(elapsed / frameInterval);
+            if (frame !== lastFrame) {
+              lastFrame = frame;
+              showTime(elapsed);
+              videoTrack.requestFrame?.();
+              progress.value = elapsed / duration;
+            }
+            if (elapsed < duration) job.frame = requestAnimationFrame(animate);
+            else {
+              job.done = true;
+              status.textContent = "Finishing video…";
+              if (recorder.state !== "inactive") recorder.stop();
+            }
+          };
+          job.frame = requestAnimationFrame(animate);
+          job.timeout = setTimeout(() => finishRecording(job, formatError), duration + 5000);
+        }
+
+        function clearVideo() {
+          stopPreview();
+          if (recording) releaseRecording(recording);
+          clearDownload();
+          recap = null;
+          scenes = [];
+          context?.clearRect(0, 0, canvas.width, canvas.height);
+          part("Frame").textContent = "";
+          canvas.setAttribute("aria-label", "Video preview");
+        }
+
+        function closeVideo() {
+          clearVideo();
+          dialog.close();
+        }
+
+        window.openVideo = () => {
+          const persona = cards[cards.length - 1]?.title;
+          if (!data || !persona || dialog.open) return;
+          clearVideo();
+          const locale = new Intl.NumberFormat();
+          recap = {
+            year: data.year,
+            demo: isDemo,
+            persona,
+            records: [
+              ["Runs at once", data.counts.peak],
+              ["Days in one thread", data.counts.comeback],
+              ["Longest streak (days)", data.counts.streak],
+              ["Subagents in one thread", data.counts.family],
+            ]
+              .filter(([, n]) => n > 0)
+              .slice(0, 3)
+              .map(([label, n]) => [label, locale.format(n)]),
+            stats: [
+              ["Runs", locale.format(data.counts.runs ?? 0)],
+              ["Active days", locale.format(Object.keys(data.days).length)],
+              ["Threads created", locale.format(data.counts.created ?? 0)],
+            ],
+          };
+          supportedFormats = formats.filter((type) => {
+            try {
+              return context && typeof canvas.captureStream === "function" && typeof MediaRecorder === "function" &&
+                (typeof MediaRecorder.isTypeSupported !== "function" || MediaRecorder.isTypeSupported(type));
+            } catch {
+              return false;
+            }
+          });
+          canvas.hidden = play.hidden = !context;
+          part("Fallback").textContent = supportedFormats.length ? "" : unsupported;
+          part("Persona").checked = true;
+          part("Activity").checked = false;
+          part("Highlights").checked = false;
+          part("HighlightsLabel").hidden = !recap.records.length;
+          buildScenes();
+          updateControls();
+          status.textContent = "";
+          dialog.showModal();
+          dialog.scrollTop = 0;
+          if (!reducedMotion.matches && context) play.click();
+        };
+
+        part("Close").addEventListener("click", closeVideo);
+        dialog.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          closeVideo();
+        });
+        dialog.addEventListener("close", () => {
+          if (!dialog.open) clearVideo();
+        });
+        window.addEventListener("pagehide", () => {
+          if (dialog.open) closeVideo();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) return;
+          if (previewFrame) stopPreview(true);
+          if (recording)
+            finishRecording(
+              recording,
+              "Recording stopped when you left this tab. Record again to make a new video.",
+            );
+        });
+        reducedMotion.addEventListener("change", () => {
+          if (!dialog.open || recording || !reducedMotion.matches) return;
+          if (previewFrame) stopPreview(true);
+          showFrame(Number(picker.value));
+        });
+        part("Content").addEventListener("change", () => {
+          stopPreview();
+          clearDownload();
+          buildScenes();
+          updateControls();
+          status.textContent = "";
+        });
+        picker.addEventListener("change", () => {
+          stopPreview();
+          previewElapsed = Number(picker.value) * sceneTime;
+          showFrame(Number(picker.value));
+        });
+        play.addEventListener("click", () => {
+          if (previewFrame) {
+            stopPreview(true);
+            return;
+          }
+          play.textContent = "Pause preview";
+          const started = performance.now() - previewElapsed;
+          const duration = scenes.length * sceneTime;
+          const animate = (now) => {
+            const elapsed = Math.max(0, now - started);
+            previewElapsed = elapsed;
+            showTime(Math.min(elapsed, duration));
+            if (elapsed < duration) previewFrame = requestAnimationFrame(animate);
+            else stopPreview();
+          };
+          previewFrame = requestAnimationFrame(animate);
+        });
+        record.addEventListener("click", recordVideo);
+        cancel.addEventListener("click", () => finishRecording(recording, "Recording canceled."));
+      })();
+
+      $("toFinale").onclick = () => show(pos === cards.length - 1 ? 0 : cards.length - 1);
+      for (const button of $("merch").children) {
+        button.onclick = () =>
+          button.dataset.make === "video" ? openVideo() : openStudio(button.dataset.make);
+      }
+      function renderEncore(card) {
+        const final = card.tag === "Your threadprint";
+        $("toFinale").textContent = final ? "Replay" : "Finale";
+        const panel = $("encore");
+        panel.replaceChildren();
+        panel.hidden = !final;
+        $("stage").classList.toggle("finalTrack", final);
+        if (card.tag.startsWith("Iceberg ")) {
+          panel.hidden = false;
+          const levels = document.createElement("div");
+          levels.className = "iceLevels";
+          panel.setAttribute("aria-label", "Explore the coding iceberg");
+          panel.append(levels);
+          cards.forEach((item, index) => {
+            if (!item.tag.startsWith("Iceberg ")) return;
+            const button = document.createElement("button");
+            button.textContent = item.tag.split(" · ").at(-1);
+            if (item === card) button.setAttribute("aria-current", "step");
+            button.onclick = () => {
+              show(index);
+              panel.querySelector("[aria-current]").focus({ preventScroll: true });
+            };
+            levels.append(button);
+          });
+          return;
+        }
+        if (!final) return;
+        panel.setAttribute("aria-label", "Your year by month");
+        const totals = Array(12).fill(0);
+        for (const [date, n] of Object.entries(data.days)) totals[Number(date.slice(5, 7)) - 1] += n;
+        const peak = Math.max(...totals);
+        if (!peak) {
+          panel.hidden = true;
+          return;
+        }
+        const output = document.createElement("div");
+        const plot = document.createElement("div");
+        plot.className = "monthly";
+        panel.append(output, plot);
+        const monthNames = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+        const unit = data.legacy ? "run" : "prompt";
+        totals.forEach((n, i) => {
+          const name = monthNames.format(Date.UTC(data.year, i, 1));
+          const button = document.createElement("button");
+          const label = `${name} ${data.year}: ${fmt(n)} ${unit}${n === 1 ? "" : "s"}`;
+          button.setAttribute("aria-label", label);
+          button.textContent = name[0];
+          button.style.setProperty("--level", `${(n / peak) * 100}%`);
+          plot.append(button);
+          button.onfocus =
+            button.onpointerenter =
+            button.onclick =
+              () => {
+                plot.querySelector("[data-peak]")?.removeAttribute("data-peak");
+                button.dataset.peak = "";
+                output.textContent = label + (n === peak ? " · Peak month" : "");
+              };
+          button.onkeydown = (e) => {
+            if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            plot.children[(i + (e.key === "ArrowLeft" ? 11 : 1)) % 12].focus({ preventScroll: true });
+          };
+        });
+        plot.children[totals.indexOf(peak)].onclick();
+      }
+
+      try {
+        if (!readyControls) brokenPlayer();
+        const local = playerBroken ? null : JSON.parse($("local").textContent);
+        if (local !== null) {
+          if (!valid(local)) throw Error();
+          prepare(local);
+          $("reopen").hidden = false;
+          $("reopen").onclick = () => prepare(local);
+          $("begin").hidden = true;
+        }
+      } catch {
+        recover("The embedded recap is incomplete. Choose the backup threadprint.json below or download and extract the ZIP again.");
+      }
+      $("bootHelp").hidden = true;
+      document.fonts.ready.then(() => {
+        if ($("preview").open) previewImage();
+      });
+    </script>
+  </body>
+</html>
